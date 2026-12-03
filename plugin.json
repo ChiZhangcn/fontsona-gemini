@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "fontsona",
+  "displayName": "Fontsona",
+  "version": "0.5.3",
+  "description": "Your licensed fonts and saved type presets, applied correctly in pages, slides and documents: ready-to-paste CSS, signed font files and risk checks.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Use Fontsona and my default preset to make a one-page bilingual title card.",
+    "Use Fontsona to build a 6-slide HTML deck with preset 2.",
+    "Use Fontsona to compose a warm café preset and save it."
+  ],
+  "author": {
+    "name": "Fontsona",
+    "url": "https://fontsona.ai"
+  },
+  "homepage": "https://fontsona.ai/docs/",
+  "repository": "https://github.com/ChiZhangcn/fontsona-gemini",
+  "keywords": [
+    "fonts",
+    "typography",
+    "css",
+    "cjk",
+    "design",
+    "brand"
+  ]
+}

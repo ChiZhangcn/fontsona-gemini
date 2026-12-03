@@ -1,0 +1,46 @@
+# risks — what each code means and what to tell the user
+
+`resolve()` and `check()` return `risks[]` with `level`, `code`, `text` (already in the user's
+language), and often `family` / `role` / `script`. Rules: every **warn** is its own sentence at
+delivery, with the fix; **info** codes are merged into one line ("Also: …"). Never drop a risk;
+never stop producing because of one; never "fix" a risk by picking a different font yourself.
+
+| code | level | meaning | say / do |
+|---|---|---|---|
+| `tofu` | warn | A font cannot show that script (or covers too little of it); boxes would appear. | Keep the preset's font for that script (Fontsona already did if it could). Name the font and the script. |
+| `faux_bold` | warn | The role asks for a weight the font does not have; browsers would synthesize bold — and `font-synthesis: none` stops even that. | Say the heaviest real weight; suggest the user add a bold file or a bolder family to the preset. |
+| `embed_restricted` | warn | fsType forbids embedding; the font is delivered by name only. | "{family} is embedding-restricted: on the web it falls back to the next family in the stack; it shows correctly where the font is installed." For PDFs: the rendering machine must have it installed. |
+| `local_font` | warn | The font was registered by name from a computer, by the user or for their team (a subscription font, or one whose file must stay on the computer): Fontsona holds no file. The stylesheet names the family and has no `@font-face` for it. | "{family} is on your computer only: it shows where it is installed and active, and {next family} shows everywhere else." For a page other people will open: add the vendor's own web font code (`references/other-connectors.md`, rule 3) or use a font Fontsona can serve. Decks and documents: the machine that opens them needs the font. Never look for the file to embed it. |
+| `scope_violation` | warn | Scope is *licensed only* but no licensed font covers this script; an open-source font was kept. | "Your scope is licensed-only, but none of your fonts covers {script}; this output uses {family}. Upload one, or set the scope to licensed + open-source on fontsona.ai." |
+| `companion_auto` | warn | The preset had no slot for this script; Fontsona filled it with a companion by structure. | "{family} was filled in automatically for {script}; to make it permanent, add {script} to the preset on fontsona.ai." |
+| `off_brand` | warn | Team account: a font of the scheme is outside the team's Brand Kit, or one of the kit's fonts was asked for in a weight the kit does not approve. A strict kit already replaced it; a reminding kit let it stand. | Say which font (or weight) and what the kit sets instead. Do not put the outside font back; if the user insists, say the kit's owner or an admin can allow it. |
+| `unlicensed_medium` | warn | Team account, web page: the team's licence record for this font does not list web use. | "The team's licence record for {family} leaves web use out — fine for a draft; before this is published, have the team confirm the licence or use the kit's fallback." |
+| `not_available` | warn | For documents: a name-only font; or `check` could not find the named font at all. | Documents: install locally or choose another. `check`: the name is neither the user's nor in the open-source library — ask for the exact name or fall back to the preset. |
+| `license_scope` | info | User font not yet marked as web-licensed. | One clause: "web licence not confirmed for {family} (tick it on the Fonts page)". |
+| `weight_nearest` | info | Requested weight unavailable; nearest used. | Mention the weight actually used. |
+| `scope_substituted` | info | A font was swapped to respect the scope (licensed ↔ open-source). | "{from} → {to} because the scope is {scope}." |
+| `fallback_used` | info | Team account: a font cannot load where the output runs (a chat preview, a font shown by name only, a site it is not served to) and the Brand Kit names a fallback, which is what shows. | One clause: "{family} shows as {fallback} here, as the kit says." |
+| `off_scale` | (Type Audit) | Returned by `check(html)`, not by `resolve`: an element's size, line height, letter-spacing or case differs from the kit's text styles. | Write the finding's `fix`, then run the audit again. |
+| `weight_gap` | info | Heading and body weights differ by < 200 in the same family. | Mention it; the user can change the preset. |
+| `latin_companion_weak` | info | CJK-only content, no Latin slot: digits and English use the CJK font's own Latin. | Mention it; fine for most decks. |
+| `large_file` | info | A user font over 300 KB without subsetting on a web output. | Mention load time; Web projects slice and host uploaded fonts automatically on paid plans. |
+| `lang_bare_zh` | info | `langs` had plain `zh`; treated as Simplified. | Say which was assumed. |
+| `faux_italic` / `small_size` / `vertical_unsupported` / `tnum_missing` | info | `faux_italic` is returned by `check` / Type Audit; the others are reserved for triggers not yet active in `resolve`. | Relay the text if one appears. |
+
+## Phrasing
+
+Lead with the font and the script, then the consequence, then the fix. Keep each to one line:
+
+> ⚠ HYKaiTi is embedding-restricted — on the web it falls back to Noto Serif SC; install it locally to see it.
+> ⚠ Launch deck has no Simplified Chinese slot — Chinese uses Noto Sans SC, filled automatically; add Simplified to the preset to make it permanent.
+> Also: web licence not confirmed for HYQiHei; Inter has no 450, 500 used.
+
+## `host_sandbox` (info, or warn when the user's own fonts are involved)
+Returned when `resolve` was called with `host: "claude-artifact"` or `host: "chatgpt-preview"`. Those
+in-chat preview sandboxes cannot load `fontsona.ai` (Claude artifacts load stylesheets only from
+`fonts.googleapis.com` and fonts from `fonts.gstatic.com`; ChatGPT's preview also allows `jsDelivr`
+and a few other public CDNs), so the CSS imports open-source families from those CDNs instead of
+Fontsona, and the user's own fonts render in the preview only if installed on the viewer's machine.
+Say it in one sentence: "Inside Claude (or ChatGPT) the output loads its open-source fonts from a
+public CDN; your {family} shows once you download the HTML and open it outside the chat app (or have
+it installed locally)." Do not work around it with base64 fonts or hand-written CDN imports.
