@@ -9,7 +9,7 @@ description: >
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.5.3"
+  version: "0.5.4"
   homepage: "https://fontsona.ai"
 ---
 
@@ -28,7 +28,7 @@ Tools (all on the `fontsona` connection): seven read-only tools (`get_profile`, 
 the block, do not retype styles from the family names. `structuredContent` carries the same
 data for hosts that pass it through.
 
-Skill v0.5.3 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
+Skill v0.5.4 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
 this skill was saved as a single file, get the same text with `get_skill(section)` —
 `css-cookbook`, `lang-tagging`, `question-templates`, `risks`, `composing`, `other-connectors`. To update the skill (or when the
 user says "install" and this skill is already here), call `get_skill()`, compare, and propose
@@ -178,11 +178,13 @@ reason per line and ask which to save → `save_preset(name, primary, slots, bri
 
 `similar(family, kind)` answers "what looks like X" (`kind: "similar"`), "an open-source stand-in
 for X" (`"substitute"`) and "what goes with X in Japanese" (`"companion"`, with `script`).
-Companions are on every plan. On the Free plan, look-alikes and substitutes are only for an
-open-source font and list the closest 5; the result says how many more the full ranking holds —
-pass that line on. Asked about a commercial family or one of the user's own fonts, a Free account
-gets `plan_required`: relay the message once (it says what the plan covers and where the plans
-are) and stop there — do not retry, and do not fill the gap with look-alikes from memory.
+Companions are on every plan. On the Free plan, look-alikes and substitutes are for an
+open-source font or one of the user's own fonts, and list the closest 5; the result says how many
+more the full ranking holds — pass that line on. Asked about a commercial family named without
+its file, a Free account gets `plan_required`: relay the message once (it says what the plan
+covers, that the font's file works on Free — uploaded on the Fonts page or measured on the site's
+Similar Fonts page — and where the plans are) and stop there — do not retry, and do not fill the
+gap with look-alikes from memory.
 
 ## Other font connectors (`references/other-connectors.md`, `get_skill(section="other-connectors")`)
 

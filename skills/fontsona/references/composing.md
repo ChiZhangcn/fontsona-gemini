@@ -44,8 +44,9 @@ the user's account; it needs the `presets:write` scope (re-authorize if it is mi
 - `plan_limit`: the plan's presets are full (Free holds 3). Say so and point to
   fontsona.ai/app/presets to remove one, or to fontsona.ai/pricing for the plans; never delete one
   yourself (there is no tool for that, and it is their asset).
-- `plan_required` from `similar`: on the Free plan, look-alikes and substitutes are only for
-  open-source fonts (the closest 5). Relay the message and compose from `search` results instead;
+- `plan_required` from `similar`: on the Free plan, look-alikes and substitutes are for
+  open-source fonts and the user's own fonts (the closest 5), not for a commercial font named
+  without its file. Relay the message and compose from `search` results instead;
   `kind="companion"` is on every plan, so step 4 is not affected.
 - Two variants, one question, one save. Do not run a long design dialogue in the chat — the
   website's compose (fontsona.ai/app/presets) is for iterating.
