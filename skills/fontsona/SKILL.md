@@ -9,7 +9,7 @@ description: >
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.5.5"
+  version: "0.5.6"
   homepage: "https://fontsona.ai"
 ---
 
@@ -28,7 +28,7 @@ Tools (all on the `fontsona` connection): seven read-only tools (`get_profile`, 
 the block, do not retype styles from the family names. `structuredContent` carries the same
 data for hosts that pass it through.
 
-Skill v0.5.5 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
+Skill v0.5.6 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
 this skill was saved as a single file, get the same text with `get_skill(section)` —
 `css-cookbook`, `lang-tagging`, `question-templates`, `risks`, `composing`, `other-connectors`. To update the skill (or when the
 user says "install" and this skill is already here), call `get_skill()`, compare, and propose
@@ -199,8 +199,9 @@ The user may have another font server connected next to Fontsona: Monotype's Fon
   user at fontsona.ai/app/fonts, if the licence allows; a subscription font (Monotype Fonts, Adobe
   Fonts) cannot be uploaded anywhere, but the user can **register it by name** on that page, on
   any plan, on a computer where the font is installed (Chrome and Edge list the installed fonts;
-  in Safari or Firefox they choose its font files; or `npx fontsona scan --register "<family>"`
-  in a terminal there; only a description is sent, the file stays on the computer),
+  Safari and Firefox list them once Fontsona's helper runs, `npx fontsona@latest connect` in a
+  terminal there, or the user chooses the font's files; or `npx fontsona scan --register
+  "<family>"` in that terminal; only a description is sent, the file stays on the computer),
   and then put it in a preset. In a team, the owner, an admin or a brand editor can register it
   once for everyone at fontsona.ai/app/team/fonts. You cannot register it for them. Until then
   keep the preset's font; `similar(family, kind="substitute")` looks for a measured open-source

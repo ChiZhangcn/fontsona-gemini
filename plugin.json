@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "fontsona",
   "displayName": "Fontsona",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "description": "Your licensed fonts and saved type presets, applied correctly in pages, slides and documents: ready-to-paste CSS, signed font files and risk checks.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

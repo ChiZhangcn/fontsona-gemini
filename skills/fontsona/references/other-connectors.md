@@ -41,7 +41,7 @@ this table.
      |---|---|
      | has not licensed it | It needs a licence first; the recommendation's link goes to the shop. Keep the preset's font. Offer `similar(family, kind="substitute")` for an open-source stand-in (the plan rule in SKILL.md applies; `font_not_found` means Fontsona has not measured that family: say so, and name no look-alike from memory). |
      | bought it and has the font files | They upload the files at fontsona.ai/app/fonts, if their licence allows it, and add the font to a preset. You cannot upload for them. Until then keep the preset's font. |
-     | has it in a subscription library (Monotype Fonts, Adobe Fonts, Morisawa Fonts) | Those files cannot be uploaded to Fontsona or anywhere else. The user can **register the font by name** at fontsona.ai/app/fonts, on any plan, on a computer where it is installed and active (Chrome and Edge list the installed fonts; in Safari or Firefox the user chooses its font files; or `npx fontsona scan --register "<family>"` in a terminal there; only its name, weights and character coverage are sent, the file stays there), and add it to a preset. In a team, the owner, an admin or a brand editor can register it at fontsona.ai/app/team/fonts instead, for every member's presets and the Brand Kits. You cannot register it for them. It then shows on computers that have it; a web page other people open still gets it only through that vendor's own CSS or embed code (rule 3). |
+     | has it in a subscription library (Monotype Fonts, Adobe Fonts, Morisawa Fonts) | Those files cannot be uploaded to Fontsona or anywhere else. The user can **register the font by name** at fontsona.ai/app/fonts, on any plan, on a computer where it is installed and active (Chrome and Edge list the installed fonts; Safari and Firefox list them once Fontsona's helper runs, `npx fontsona@latest connect` in a terminal there, or the user chooses its font files; or `npx fontsona scan --register "<family>"` in that terminal; only its name, weights and character coverage are sent, the file stays there), and add it to a preset. In a team, the owner, an admin or a brand editor can register it at fontsona.ai/app/team/fonts instead, for every member's presets and the Brand Kits. You cannot register it for them. It then shows on computers that have it; a web page other people open still gets it only through that vendor's own CSS or embed code (rule 3). |
 
    - No delivery from the vendor → on a web page keep the preset's font and say why: a family name
      alone shows only on computers where that font is installed. In a `.pptx` or `.docx` the family
@@ -102,8 +102,8 @@ this table.
    - The Enterprise connector is connected and returns CSS for it → rule 3.
    - It is not → "Avenir Next is a subscription font: its files can't be uploaded to Fontsona.
      You can register it by name at fontsona.ai/app/fonts, on the computer where it is installed
-     (Chrome lists it; in Safari or Firefox you choose its font files; the files stay on your
-     computer) and add it to your preset; your own computer then shows it. On the published page
+     (Chrome lists it; Safari and Firefox list it once Fontsona's helper runs, or you choose its
+     font files; the files stay on your computer) and add it to your preset; your own computer then shows it. On the published page
      it also needs Monotype's web font code for your site; until then the headline stays in
      Fraunces. I can look for an open-source face close to Avenir Next if that helps."
 4. Later the user has registered Avenir Next by name and put it in preset 2's heading →
