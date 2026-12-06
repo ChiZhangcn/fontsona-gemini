@@ -1,6 +1,6 @@
 {
   "name": "fontsona",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "Your licensed fonts and saved type presets, applied correctly in web pages, slides and documents: a deterministic font scheme, ready-to-paste CSS, signed font files and risk checks. Needs a free Fontsona account.",
   "mcpServers": {
     "fontsona": {

@@ -9,7 +9,7 @@ description: >
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.5.4"
+  version: "0.5.5"
   homepage: "https://fontsona.ai"
 ---
 
@@ -28,7 +28,7 @@ Tools (all on the `fontsona` connection): seven read-only tools (`get_profile`, 
 the block, do not retype styles from the family names. `structuredContent` carries the same
 data for hosts that pass it through.
 
-Skill v0.5.4 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
+Skill v0.5.5 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
 this skill was saved as a single file, get the same text with `get_skill(section)` —
 `css-cookbook`, `lang-tagging`, `question-templates`, `risks`, `composing`, `other-connectors`. To update the skill (or when the
 user says "install" and this skill is already here), call `get_skill()`, compare, and propose
@@ -230,6 +230,21 @@ family names. Then use only the variables:
 ```css
 h1 { font-family: var(--fs-heading); font-weight: var(--fs-heading-weight); }
 p  { font-family: var(--fs-body);    font-weight: var(--fs-body-weight); }
+```
+
+A preset may have **its own roles** instead of the four classic ones — a poster's headline,
+subtitle, quote, date line and fine print; a deck's cover title, slide titles and big numbers; a
+package's product name, claim and price; an app's large title, button labels and numbers.
+`get_profile` lists them with the preset, and `resolve`'s text lists them after its first line:
+one class per role (`.fs-title`, `.fs-meta` …) that sets its font and weight and, outside web
+pages, its size, line height, tracking and case. Give each piece of text its role's class, and set
+`--fs-base` (the body size) on the poster, slide or screen container: a role's size is a multiple
+of it. `--fs-heading`, `--fs-body` … and `h1`, `p` … still work: each follows the role that does
+its job (a poster's `--fs-heading` is its headline). `resolve(roles=[…])` takes role ids, or kinds
+(display, heading, subheading, body, caption, label, numeral, code).
+
+```css
+.poster { --fs-base: 28px; }   /* then <h1 class="fs-title">, <p class="fs-meta"> … */
 ```
 
 Do not write family names into your own rules (the one exception is a font another vendor's CSS
