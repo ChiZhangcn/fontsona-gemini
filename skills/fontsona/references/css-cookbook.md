@@ -74,6 +74,13 @@ for the user's own fonts (signed URLs, 24 h), `:root` variables, minimal element
   `resolve` imports every open-source family from Google Fonts and keeps the user's fonts as `local()` +
   signed URL (the URL is ignored in the preview and loads once the HTML is opened outside Claude), and
   returns a `host_sandbox` risk you must relay. Do not add Google imports by hand; do not inline fonts as base64.
+- **Also pass `preview_text`**: role → the exact text the artifact shows in that role, titles and short
+  lines only (`{"heading": "Spring Launch", "subheading": "Ten new colours"}`; a preset with roles of its
+  own takes its role ids). Each of the user's fonts whose web licence they confirmed on Fontsona then comes
+  in `css` cut to those characters and embedded as a `data:` font (a few KB; risk `preview_font`), so the
+  titles show in the user's real fonts inside the artifact. Paste that block as it is, base64 included.
+  Characters outside the text you passed show the stand-in: when you change a title or add one, call
+  `resolve` again with the new text. Body copy is too long to embed; leave it out.
 - `<style>` in `<head>`, `css` first (so its `@import` is first), then the artifact's styles.
 - React artifact: one global `<style>{css}</style>` at the root (or `index.css` with `css` on top).
 - The same HTML saved to disk or deployed anywhere else has no such limit — then call `resolve` again
@@ -90,6 +97,9 @@ for the user's own fonts (signed URLs, 24 h), `:root` variables, minimal element
   among them) and otherwise shows as a Google stand-in; the user's own fonts stay `local()` + signed URL.
   It returns a `host_sandbox` risk you must relay. Do not add font imports by hand; do not inline fonts
   as base64.
+- **Also pass `preview_text`** (role → the exact text the preview shows in it, titles and short lines):
+  the user's fonts whose web licence they confirmed come embedded for those characters, as in a Claude
+  artifact above (`data:` fonts load in ChatGPT's preview too, measured 2026-11-20).
 - For the copy the user will save or deploy, call `resolve` again without `host`.
 - `report_usage(host="chatgpt")`. ChatGPT may ask the user to confirm it (it records something);
   if they decline, move on.
@@ -97,9 +107,60 @@ for the user's own fonts (signed URLs, 24 h), `:root` variables, minimal element
 ### Claude Code / Codex / website projects
 - No `host` here: files on disk load `/f/css` and the signed URLs normally.
 - Write `css` to `src/styles/fonts.css` (or the project's global stylesheet) and import it at the entry point, before the rest.
-- Next.js / Vite / Astro all accept `@import url()` in CSS. Do not wrap Fontsona's families in `next/font` (it would try to self-host them and break the slices).
-- Tailwind: `theme.extend.fontFamily = { heading: "var(--fs-heading)", body: "var(--fs-body)", code: "var(--fs-code)" }` → `font-heading`, `font-body`, `font-code`.
-- **A site registered as a Web project** (`resolve`'s text ends with `Web project: … registered for example.com at https://fontsona.ai/k/….css`) and the user says this code deploys to that site: skip `fonts.css` and put `<link rel="stylesheet" href="https://fontsona.ai/k/….css">` in the document `<head>` (Next.js: the root layout; Astro: the base layout; plain HTML: every page) — instead of the CSS block, never both. The variables are the same, so the Tailwind mapping above does not change. The fonts load on that domain and on `localhost`; on any other domain the address answers with fallback fonts only. Any other destination, or none stated: keep the CSS block.
+- Vite accepts `@import url()` in CSS (and Astro, which builds with Vite). Next.js 16 builds with Turbopack, which silently drops an `@import` whose address holds a comma, and Fontsona's does when a family has italics (`ital,wght@0,400;…`): in a Next.js project write each comma of that `@import` address as `%2C` (the same address to the server; measured with Next.js 16.5.1, 2026-12-08). Do not wrap Fontsona's families in `next/font` (it would try to self-host them and break the slices).
+- A project with Tailwind CSS (shadcn/ui included): see the next section instead.
+- **A site registered as a Web project** (`resolve`'s text ends with `Web project: … registered for example.com at https://fontsona.ai/k/….css`) and the user says this code deploys to that site: skip `fonts.css` and put `<link rel="stylesheet" href="https://fontsona.ai/k/….css">` in the document `<head>` (Next.js: the root layout; Astro: the base layout; plain HTML: every page) — instead of the CSS block, never both. The variables are the same, so nothing else changes. The fonts load on that domain and on `localhost`; on any other domain the address answers with fallback fonts only. Any other destination, or none stated: keep the CSS block.
+
+### Tailwind CSS v4 and shadcn/ui (Next.js, React)
+- A project whose CSS imports Tailwind CSS v4 (`@import "tailwindcss";`, as a shadcn/ui project on
+  Tailwind v4 does): call `resolve` with `tailwind: true`, no `host`. `css` then keeps its rules in
+  `@layer fontsona`, after Tailwind's base styles (Preflight) and before its utilities, and
+  `tailwind_theme` holds the lines for the CSS file that imports Tailwind.
+- Save `css` verbatim as `fontsona.css` beside that file (Next.js App Router: `app/fontsona.css` next to
+  `app/globals.css`) and start that file with `tailwind_theme`, for example:
+  ```css
+  @layer properties, theme, base, fontsona, components, utilities;
+  @import "./fontsona.css";
+  @import "tailwindcss";
+
+  @theme inline {
+    --font-sans: var(--fs-body);
+    --font-mono: var(--fs-code);
+    --font-heading: var(--fs-heading);
+    --font-subheading: var(--fs-subheading);
+    --font-body: var(--fs-body);
+    --font-caption: var(--fs-caption);
+    --font-code: var(--fs-code);
+  }
+  ```
+  The layer order is the file's very first line: without it, or below the imports, Fontsona's rules
+  either beat every utility class or lose the headings' weights to Preflight. Keep `@theme inline`:
+  a plain `@theme` reads the variables once at `:root`, so a Japanese block in a Chinese page would
+  get the Chinese fonts. The `@import` addresses in `css` already write their commas as `%2C` (Next.js
+  16's Turbopack drops an `@import` whose address holds a comma): keep them so.
+- shadcn/ui: its `globals.css` already has an `@theme inline` block. Replace only its `--font-*` lines
+  with these, put the layer order line above everything and `@import "./fontsona.css";` above
+  `@import "tailwindcss";`, and leave the rest (colours, radius) alone.
+- Classes: `font-sans` is the body text (Tailwind's default family, so the whole page), then
+  `font-heading`, `font-subheading`, `font-caption`, `font-mono` / `font-code`. A preset with roles of its
+  own adds `font-<role id>` (`font-role-<id>` when the id is one of Tailwind's own names: `bold`,
+  `light`, `mono` …) and keeps its `.fs-<role>` classes. A Tailwind class sets the family only;
+  Fontsona's rules give `h1`, `h2`, `p`, `code` … their weight and line height, and a utility on the same
+  element (`font-light`, `leading-10`, `text-6xl`) wins over them. A role's weight on another element:
+  `font-(--fs-heading-weight)`.
+- `<html lang>` = the page's first language, and `lang` on blocks in other languages, as everywhere.
+  Remove `next/font` for these roles (a new Next.js app loads Geist with it: the import, the constants
+  and the classes on `<body>`); it would set the families instead.
+- A Web project: with `tailwind`, `resolve`'s `Web project:` line gives the address's Tailwind version
+  (`…/k/<id>.css?tailwind`). When the project deploys to that site, link it in the root layout's
+  `<head>` instead of `fontsona.css` (drop the file and its import; keep the layer order line and
+  `@theme inline`). The self-host package from fontsona.ai (Web Fonts, or a preset's Download menu)
+  holds `fonts/fonts-tailwind.css` for the same use: `<link rel="stylesheet" href="/fonts/fonts-tailwind.css">`.
+  The Web Fonts page (`/app/webfonts/#code`) writes all of this out for a preset.
+- Tailwind CSS v3 (a `tailwind.config.js` and `@tailwind base;`): no `tailwind` flag. v3 has no cascade
+  layers of its own, so load the plain `css` after Tailwind's CSS (before it, Preflight resets the
+  headings' weights) and map the same names in `tailwind.config.js` → `theme.extend.fontFamily`:
+  `{ sans: "var(--fs-body)", heading: "var(--fs-heading)", mono: "var(--fs-code)" }` → `font-heading` ….
 
 ### Document → PDF (`medium: "document"`)
 - `css` + the page rules you need (`@page { margin: 2cm }` is included).

@@ -9,7 +9,7 @@ description: >
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.5.6"
+  version: "0.7.0"
   homepage: "https://fontsona.ai"
 ---
 
@@ -28,7 +28,7 @@ Tools (all on the `fontsona` connection): seven read-only tools (`get_profile`, 
 the block, do not retype styles from the family names. `structuredContent` carries the same
 data for hosts that pass it through.
 
-Skill v0.5.6 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
+Skill v0.7.0 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
 this skill was saved as a single file, get the same text with `get_skill(section)` —
 `css-cookbook`, `lang-tagging`, `question-templates`, `risks`, `composing`, `other-connectors`. To update the skill (or when the
 user says "install" and this skill is already here), call `get_skill()`, compare, and propose
@@ -55,9 +55,15 @@ way always has the current text and needs none of the above.
    preview, also pass host: "claude-artifact" inside the claude.ai chat (HTML/React artifact, or
    a frontend-slides deck shown there), "chatgpt-preview" inside ChatGPT (a code block's Preview
    or an inline visualization). Those sandboxes do not load fontsona.ai (Claude artifacts
-   load only Google Fonts; ChatGPT's preview also jsDelivr and a few other public CDNs), and
-   resolve adapts the CSS (see css-cookbook). An HTML file written to disk — Claude Code, Codex, the
-   CLI — is not a preview: omit host, the file loads Fontsona's CSS normally.
+   load only Google Fonts and `data:` fonts; ChatGPT's preview also jsDelivr and a few other public
+   CDNs), and resolve adapts the CSS (see css-cookbook). With host, also pass `preview_text`: each
+   role → the exact text the preview shows in it, titles and short lines only
+   (`{"heading": "Spring Launch", "subheading": "Ten new colours"}`). The user's own fonts whose
+   web licence they confirmed then come in resolve's css cut to those characters and embedded
+   (risk `preview_font`), so the titles show in the user's real fonts inside the preview. Text
+   you change or add later shows a stand-in: call resolve again with the new text. An HTML file
+   written to disk — Claude Code, Codex, the CLI — is not a preview: omit host and preview_text,
+   the file loads Fontsona's CSS normally.
 4. Which preset:
    - the user named one ("preset 2", "Tech Launch") → preset = that number or id;
    - the user wants a NEW preset ("make me a warm café preset") → "Composing a new preset" below,
@@ -66,9 +72,11 @@ way always has the current text and needs none of the above.
      the team's default kit and does not ask (pass brand_kit when another kit fits the job);
    - else by behaviour: ask → call resolve WITHOUT preset, get candidates, ask once;
      default → call without preset (Fontsona uses the default); recommend → pass brief.
-5. resolve(langs, medium, preset?, brief?, mode?, roles?, host?). status="choose" → ask, then call again.
+5. resolve(langs, medium, preset?, brief?, mode?, roles?, host?, preview_text?, tailwind?). status="choose" → ask, then call again.
 6. Put the returned ```css block into the output verbatim (see "Applying the CSS"); tag every
-   non-primary-language block with lang.
+   non-primary-language block with lang. A project built with Tailwind CSS v4 (shadcn/ui too): pass
+   `tailwind: true` in step 5, save `css` as `fontsona.css` and start the CSS file that imports
+   Tailwind with the returned `tailwind_theme` lines (css-cookbook, "Tailwind CSS v4 and shadcn/ui").
 7. Relay risks: every `warn` as its own sentence (use risks[].text), `info` merged into one line.
    Team account with a kit: before delivering HTML, check(html=<the finished page>, medium) and
    fix what fails (see "Team accounts and Brand Kits").
@@ -252,7 +260,7 @@ Do not write family names into your own rules (the one exception is a font anoth
 delivers, see "Other font connectors"); keep `font-synthesis: none`; never set
 `font-style: italic` on CJK text; never ask a user font for a weight above what `scheme`
 gives. Host specifics (frontend-slides, Claude.ai artifacts, ChatGPT, Claude Code / Codex
-projects, PDF, SVG, Tailwind) in `references/css-cookbook.md` (`get_skill(section="css-cookbook")`).
+projects, Tailwind CSS and shadcn/ui, PDF, SVG) in `references/css-cookbook.md` (`get_skill(section="css-cookbook")`).
 
 ## Tagging languages (critical for CJK)
 
@@ -299,7 +307,8 @@ strict / warn / open). The kit, not the user's own settings, decides the fonts:
 ## Risks
 
 `warn` codes — `tofu`, `faux_bold`, `embed_restricted`, `local_font`, `scope_violation`, `companion_auto`,
-`not_available`, `off_brand`, `unlicensed_medium`, `host_sandbox` (when the user's own fonts cannot load in an in-chat preview) — each
+`not_available`, `off_brand`, `unlicensed_medium`, `host_sandbox` (when the user's own fonts cannot load in an in-chat preview;
+`preview_font`, an `info` code, then says which of them are embedded for the preview text) — each
 gets one sentence at delivery (the `text` is already in the user's
 language) plus what to do; `info` codes are merged into one line. Do not silently drop a
 risk, and do not stop producing because of one. Per-code guidance: `references/risks.md`
@@ -317,14 +326,16 @@ published page the user serves the files from their own site, if their licence c
 of those `@font-face` rules — nothing else in the block — changes to where the copies are.
 Fontsona itself serves a user's own fonts permanently only through a Web project (below): on a
 paid plan, to a site the user registered, once they confirmed the font's web licence. Never inline
-font files as base64.
+font files as base64 yourself: the only `data:` fonts in an output are the small cuts resolve's css
+embeds for an in-chat preview (`preview_text`), pasted as they come.
 
 **Web projects.** A user can register a site for a preset at fontsona.ai/app/webfonts and get one
 stylesheet address that lasts. When `resolve(medium="web")` uses such a preset, its text ends with
 a `Web project:` line naming the site and the address. Pasting the CSS block stays the default.
 Link the address — `<link rel="stylesheet" href="…">` in `<head>`, **instead of** the CSS block,
 never both, with the same `--fs-*` variables — only when the user says this page will go live on
-that site, and only in the file that goes live. A draft, a chat preview (the sandbox cannot load
+that site, and only in the file that goes live (with `tailwind`, the line gives the address's Tailwind
+version, linked in the root layout instead of `fontsona.css`). A draft, a chat preview (the sandbox cannot load
 the address), another domain or a file opened locally keeps the CSS block; if the user has not
 said where the page goes, do not guess. The address may serve another font in place of one of the
 user's own (no web licence confirmed, a plan without it, or the font is still being prepared): when the

@@ -40,7 +40,17 @@ Returned when `resolve` was called with `host: "claude-artifact"` or `host: "cha
 in-chat preview sandboxes cannot load `fontsona.ai` (Claude artifacts load stylesheets only from
 `fonts.googleapis.com` and fonts from `fonts.gstatic.com`; ChatGPT's preview also allows `jsDelivr`
 and a few other public CDNs), so the CSS imports open-source families from those CDNs instead of
-Fontsona, and the user's own fonts render in the preview only if installed on the viewer's machine.
+Fontsona, and the user's own fonts render in the preview only if installed on the viewer's machine,
+unless `preview_text` got them embedded (`preview_font`, below): the risk then no longer names them.
 Say it in one sentence: "Inside Claude (or ChatGPT) the output loads its open-source fonts from a
 public CDN; your {family} shows once you download the HTML and open it outside the chat app (or have
 it installed locally)." Do not work around it with base64 fonts or hand-written CDN imports.
+
+## `preview_font` (info)
+Only with `host` and `preview_text`. Either the user's font is embedded in the stylesheet, cut to the
+characters of the text you passed (the titles show in it inside the preview; other text shows a stand-in
+there), or it was left out because its web licence is not confirmed: say where to confirm it (the
+Fonts page at fontsona.ai; for a team's font, the licence record must list web use). Merge it into the
+info line: "Your {family} is embedded for the titles; the rest of the text shows a stand-in in the
+preview." When the rationale says a cut was too large or could not be made in time, pass shorter text,
+or call `resolve` again a minute later with the same `preview_text`.
