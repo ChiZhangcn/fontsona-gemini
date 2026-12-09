@@ -39,8 +39,9 @@ the user's account; it needs the `presets:write` scope (re-authorize if it is mi
 
 - Only family names that `search` / `similar` / `check` returned in this conversation. Never a
   name from memory, however famous. Unknown names come back as `font_not_found` and nothing is saved.
-- `scope_violation`: the account scope forbids that family (open-source in a licensed-only account,
-  or an uploaded font in an open-source-only one). Say so and point to fontsona.ai/app/presets → scope.
+- `scope_violation`: the team's font scope forbids that family (open-source under licensed only, or
+  the user's or the team's own font under open-source only; only a team sets one). Say so: the team's
+  owner or an admin changes it at fontsona.ai/app/team.
 - `plan_limit`: the plan's presets are full (Free holds 3). Say so and point to
   fontsona.ai/app/presets to remove one, or to fontsona.ai/pricing for the plans; never delete one
   yourself (there is no tool for that, and it is their asset).

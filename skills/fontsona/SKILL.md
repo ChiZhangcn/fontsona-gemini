@@ -9,7 +9,7 @@ description: >
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.7.0"
+  version: "0.7.3"
   homepage: "https://fontsona.ai"
 ---
 
@@ -28,7 +28,7 @@ Tools (all on the `fontsona` connection): seven read-only tools (`get_profile`, 
 the block, do not retype styles from the family names. `structuredContent` carries the same
 data for hosts that pass it through.
 
-Skill v0.7.0 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
+Skill v0.7.3 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
 this skill was saved as a single file, get the same text with `get_skill(section)` —
 `css-cookbook`, `lang-tagging`, `question-templates`, `risks`, `composing`, `other-connectors`. To update the skill (or when the
 user says "install" and this skill is already here), call `get_skill()`, compare, and propose
@@ -45,8 +45,10 @@ way always has the current text and needs none of the above.
 
 ```
 0. Is `get_profile` from Fontsona in the tool list? No → "No connection" below. Never guess fonts.
-1. get_profile — once per session. Keep primary_language, behaviour, default_preset_id, presets[];
-   on a team account also team and brand_kits[] (see "Team accounts and Brand Kits").
+1. get_profile(skill_version: "0.7.3", this skill's version) — once per session. Keep
+   primary_language, behaviour, default_preset_id, presets[]; on a team account also team and
+   brand_kits[] (see "Team accounts and Brand Kits"). If its text says the skill is out of date,
+   do as that line says (one sentence to the user, offer the update above); never stop for it.
    Reply in the language the user is chatting in, and pass `locale` ("zh" when the chat is in
    Chinese, otherwise "en") to every tool so risks[].text and rationale come back in that language.
 2. Content languages `langs` = the languages that will APPEAR in the output (not the chat language,
@@ -87,7 +89,7 @@ way always has the current text and needs none of the above.
    not offered (some plans expose only the read tools), skip it without comment — the output is
    still done.
 9. User changes fonts or says it looks wrong → do not swap fonts yourself; change the
-   parameters (preset, mode, scope) and resolve again.
+   parameters (preset, mode) and resolve again.
 ```
 
 ## Content languages (`langs`)
@@ -207,9 +209,10 @@ The user may have another font server connected next to Fontsona: Monotype's Fon
   user at fontsona.ai/app/fonts, if the licence allows; a subscription font (Monotype Fonts, Adobe
   Fonts) cannot be uploaded anywhere, but the user can **register it by name** on that page, on
   any plan, on a computer where the font is installed (Chrome and Edge list the installed fonts;
-  Safari and Firefox list them once Fontsona's helper runs, `npx fontsona@latest connect` in a
-  terminal there, or the user chooses the font's files; or `npx fontsona scan --register
-  "<family>"` in that terminal; only a description is sent, the file stays on the computer),
+  Safari and Firefox list them once Fontsona's helper runs: Fontsona Helper, the app that page
+  offers for Mac and Windows, or `npx fontsona@latest connect` in a terminal; or the user chooses
+  the font's files; or `npx fontsona scan --register "<family>"` in a terminal there; only a
+  description is sent, the file stays on the computer),
   and then put it in a preset. In a team, the owner, an admin or a brand editor can register it
   once for everyone at fontsona.ai/app/team/fonts. You cannot register it for them. Until then
   keep the preset's font; `similar(family, kind="substitute")` looks for a measured open-source
