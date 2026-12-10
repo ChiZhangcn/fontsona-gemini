@@ -9,7 +9,7 @@ description: >
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.7.3"
+  version: "0.8.0"
   homepage: "https://fontsona.ai"
 ---
 
@@ -20,15 +20,15 @@ fonts and their saved **presets** (numbered type schemes: heading / subheading /
 [/ code] × script). You do not choose fonts; Fontsona returns a deterministic scheme and a
 stylesheet (`renderings.css`), and you put it into the output and tag languages correctly.
 
-Tools (all on the `fontsona` connection): seven read-only tools (`get_profile`, `resolve`,
-`get_assets`, `check`, `search`, `similar`, `get_skill`) and two write tools (`report_usage` and
-`save_preset`; `save_preset` is only for a new preset the user asked you to compose — see
-"Composing a new preset"). Everything you need is in each result's text —
+Tools (all on the `fontsona` connection): eight read-only tools (`get_profile`, `resolve`,
+`get_assets`, `check`, `search`, `similar`, `get_font_card`, `get_skill`) and two write tools
+(`report_usage` and `save_preset`; `save_preset` is only for a new preset the user asked you to
+compose — see "Composing a new preset"). Everything you need is in each result's text —
 `resolve` returns the whole stylesheet as a ```css block, plus scheme_id, risks and URLs; copy
 the block, do not retype styles from the family names. `structuredContent` carries the same
 data for hosts that pass it through.
 
-Skill v0.7.3 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
+Skill v0.8.0 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
 this skill was saved as a single file, get the same text with `get_skill(section)` —
 `css-cookbook`, `lang-tagging`, `question-templates`, `risks`, `composing`, `other-connectors`. To update the skill (or when the
 user says "install" and this skill is already here), call `get_skill()`, compare, and propose
@@ -45,7 +45,7 @@ way always has the current text and needs none of the above.
 
 ```
 0. Is `get_profile` from Fontsona in the tool list? No → "No connection" below. Never guess fonts.
-1. get_profile(skill_version: "0.7.3", this skill's version) — once per session. Keep
+1. get_profile(skill_version: "0.8.0", this skill's version) — once per session. Keep
    primary_language, behaviour, default_preset_id, presets[]; on a team account also team and
    brand_kits[] (see "Team accounts and Brand Kits"). If its text says the skill is out of date,
    do as that line says (one sentence to the user, offer the update above); never stop for it.
@@ -195,6 +195,16 @@ its file, a Free account gets `plan_required`: relay the message once (it says w
 covers, that the font's file works on Free — uploaded on the Fonts page or measured on the site's
 Similar Fonts page — and where the plans are) and stop there — do not retry, and do not fill the
 gap with look-alikes from memory.
+
+## A font's card
+
+`get_font_card(family)` returns Fontsona's card for one family: the facts measured from its files
+(weights as stated and as measured, x-height), its classification, mood words (0–3) and six voice
+axes (−2…+2), the roles, media and smallest comfortable size it suits, best for / avoid for,
+pairing advice, risks and issues. Open-source families have public cards; the user's own fonts and
+their team's have cards that only this account sees (state `pending`: ask again later; `off` /
+`none`: the user can ask for one in Fontsona). Use it to explain or check a choice in the user's
+words ("its Bold measures as a Medium"), never to pick an output's fonts: those come from `resolve`.
 
 ## Other font connectors (`references/other-connectors.md`, `get_skill(section="other-connectors")`)
 
