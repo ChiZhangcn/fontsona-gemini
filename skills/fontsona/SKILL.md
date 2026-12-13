@@ -9,7 +9,7 @@ description: >
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.8.0"
+  version: "0.8.2"
   homepage: "https://fontsona.ai"
 ---
 
@@ -20,15 +20,15 @@ fonts and their saved **presets** (numbered type schemes: heading / subheading /
 [/ code] × script). You do not choose fonts; Fontsona returns a deterministic scheme and a
 stylesheet (`renderings.css`), and you put it into the output and tag languages correctly.
 
-Tools (all on the `fontsona` connection): eight read-only tools (`get_profile`, `resolve`,
+The `fontsona` server offers eight read-only tools (`get_profile`, `resolve`,
 `get_assets`, `check`, `search`, `similar`, `get_font_card`, `get_skill`) and two write tools
 (`report_usage` and `save_preset`; `save_preset` is only for a new preset the user asked you to
 compose — see "Composing a new preset"). Everything you need is in each result's text —
 `resolve` returns the whole stylesheet as a ```css block, plus scheme_id, risks and URLs; copy
 the block, do not retype styles from the family names. `structuredContent` carries the same
-data for hosts that pass it through.
+data for hosts that pass it through. Use only tools and fields your host actually lists.
 
-Skill v0.8.0 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
+Skill v0.8.2 · fontsona_api 2026-11-07. The `references/*.md` named below ship in the zip; if
 this skill was saved as a single file, get the same text with `get_skill(section)` —
 `css-cookbook`, `lang-tagging`, `question-templates`, `risks`, `composing`, `other-connectors`. To update the skill (or when the
 user says "install" and this skill is already here), call `get_skill()`, compare, and propose
@@ -45,7 +45,7 @@ way always has the current text and needs none of the above.
 
 ```
 0. Is `get_profile` from Fontsona in the tool list? No → "No connection" below. Never guess fonts.
-1. get_profile(skill_version: "0.8.0", this skill's version) — once per session. Keep
+1. get_profile(skill_version: "0.8.2" if supported) — once per session. Keep
    primary_language, behaviour, default_preset_id, presets[]; on a team account also team and
    brand_kits[] (see "Team accounts and Brand Kits"). If its text says the skill is out of date,
    do as that line says (one sentence to the user, offer the update above); never stop for it.
@@ -80,7 +80,7 @@ way always has the current text and needs none of the above.
    `tailwind: true` in step 5, save `css` as `fontsona.css` and start the CSS file that imports
    Tailwind with the returned `tailwind_theme` lines (css-cookbook, "Tailwind CSS v4 and shadcn/ui").
 7. Relay risks: every `warn` as its own sentence (use risks[].text), `info` merged into one line.
-   Team account with a kit: before delivering HTML, check(html=<the finished page>, medium) and
+   Team account with a kit: before delivering HTML, check(html=<the finished page>, scheme_id=<from resolve>, medium) and
    fix what fails (see "Team accounts and Brand Kits").
 8. When the output is done: report_usage(scheme_id, host, output, applied=true). `host` = where you
    run (claude.ai / claude-code / claude-desktop / chatgpt / codex / gemini-cli / antigravity).
@@ -166,7 +166,9 @@ Fontsona delivers CSS only. For a `.pptx` or `.docx` request, tell the user the 
 - "You pick" / "whatever works" → resolve with a one-sentence `brief` of the job; Fontsona
   picks a curated preset by intent and returns `preset.why`.
 - The user names a font that is not in the preset ("use Playfair Display for headings") →
-  `check(text, fonts)` first. Passes → use it for that role and say it is not in their preset;
+  `check(text, fonts)` first. Only `coverage_status: verified` confirms sample coverage.
+  Report `estimated` as an estimate. For `unknown` or `missing`, relay unchecked or missing
+  characters and keep a fallback. If usable, apply it for that role and say it is outside their preset,
   mention they can save it as a preset at fontsona.ai. Fails (`tofu`, `embed_restricted`) →
   explain and keep the preset's font for that script. **Never save it yourself** — `save_preset`
   is only for a preset the user asked you to compose, not for a font they named for one job.
@@ -205,6 +207,12 @@ pairing advice, risks and issues. Open-source families have public cards; the us
 their team's have cards that only this account sees (state `pending`: ask again later; `off` /
 `none`: the user can ask for one in Fontsona). Use it to explain or check a choice in the user's
 words ("its Bold measures as a Medium"), never to pick an output's fonts: those come from `resolve`.
+
+If your host lacks `get_font_card`, try `search(query='"Inter"', script="Latn", scope="open")`
+with the exact family in double quotes and the relevant script. Report only a public summary
+returned for that family. Do not treat it as a full card or apply it to a private font.
+If `check` lacks `han_script`, flag regional forms that remain ambiguous. If the task needs a
+missing tool or field, suggest refreshing the tool list and starting a new chat.
 
 ## Other font connectors (`references/other-connectors.md`, `get_skill(section="other-connectors")`)
 
@@ -291,25 +299,31 @@ the Japanese font in a `lang="ja"` block and from the Simplified font in `lang="
 
 ## Team accounts and Brand Kits
 
-When `get_profile` returns `brand_kits`, the user is in a team, and the team has published its
+For Team work only, if `resolve` returned no `brand_kit`, omit `scheme_id` from the technical
+check and pass the original `medium`. When `get_profile` lists kits, the team has published its
 type rules as one or more **Brand Kits** (name, aliases, `use_when`, version, `enforcement`:
-strict / warn / open). The kit, not the user's own settings, decides the fonts:
+strict / warn / open). The kit's enforcement level determines how a named preset is handled.
 
 - **No preset named** → `resolve` follows the team's default kit: its scheme for the medium and,
   after the stylesheet, its text styles (`--fs-<role>-size`, `-line`, `-tracking`, `-case`, with
   the element rules that use them). Paste the whole block as usual; do not restate sizes the kit
   sets. Pass `brand_kit` (name, alias or id) when the user names another kit or its `use_when`
   fits the job better. The result says which kit and version it followed (`brand_kit`).
-- **The user names a preset of their own** → `resolve` holds it to the kit. A strict kit replaces
-  fonts outside it with the kit's and sets unapproved weights to approved ones; a reminding kit
-  lets them stand. Either way each one is an `off_brand` warn: relay it.
-- **The kit's rules for a family** come with the result: weights stay among the approved ones;
+- **The user names a preset of their own** → read `brand_kit.preset_check`. An open kit skips
+  this check (`not_checked`). A strict kit attempts corrections, a reminding kit flags exceptions.
+  Relay each `off_brand` warning. For `unresolved`, get a manual decision before delivery.
+  `matched` and `corrected` cover only preset fonts and weights, never the finished work.
+- **The kit's rules for a family** come with the result. Check for weight exceptions and,
   where the rationale says a family takes no italics, do not set it in italics (emphasise with
   weight or colour, and set `em, i { font-style: normal }`); the kit's named fallbacks are already
   in the stacks — keep them. `fallback_used` (info) says where a fallback is what shows;
   `unlicensed_medium` (warn) says the team's licence record for a font leaves web use out — tell
   the user before the page goes anywhere public.
-- **Before you deliver HTML** → `check(html=<the finished page>, medium)`: the Type Audit. It
+- **Before you deliver kit-based HTML** → `check(html=<the finished page>, scheme_id=<from resolve>, medium)`.
+  Keep this ID on every recheck. If the version changed, resolve the same kit again by id, apply
+  the update and audit again. Never retry without the ID. For a standalone audit with several
+  kits, specify `brand_kit`. Report the kit, version and `audit.scope`. A partial, technical-only
+  or empty check cannot establish brand compliance. The Type Audit
   answers eight checks (fonts, weights, italics, text styles, faked bold or italic, fallback
   order, missing characters, licences), each finding with a `fix` to write. Fix every finding of
   level `fail`, run it once more, then tell the user the score, what is left and what
@@ -371,8 +385,8 @@ with my preset." (behaviour=ask, 3 presets) → `resolve(langs=["ja"], medium="w
 (`"codex"` in Codex).
 
 **C. Named font.** "Headings in Playfair Display." → `check(text=heading text,
-fonts=[{family:"Playfair Display", weight:700}])` → passes → preset + this override, and say
-"Playfair Display isn't in your preset; used as you asked — save it on fontsona.ai to keep it".
+fonts=[{family:"Playfair Display", weight:700}])` → estimated coverage → retain a fallback and say
+"Playfair Display is outside your preset. Coverage is estimated, so I kept a fallback."
 If the content has Chinese → `check` reports `tofu` → "Playfair has no Chinese; Chinese
 headings keep {family} from your preset".
 

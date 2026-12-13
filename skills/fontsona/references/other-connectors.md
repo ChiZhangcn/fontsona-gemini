@@ -74,7 +74,7 @@ this table.
      there the font may show only once the file is opened outside the chat.
 4. **Team accounts: the Brand Kit still decides.** When a vendor's font is not in the kit, the
    Type Audit reports it `off_brand`. Do not rename or hide it; say the kit's owner or an admin can
-   add it. Pass the vendor's CSS text to `check(html, css)` when you have it.
+   add it. Pass the vendor's CSS text to `check(html, css, scheme_id)` when auditing the kit-based result.
 5. **Send another server only what its tool needs:** the brief, or the family name. Not the
    user's Fontsona font list, licence records, presets or Brand Kit rules, unless the user asks
    you to. What you send is handled under that vendor's terms, not Fontsona's.
