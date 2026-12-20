@@ -58,4 +58,12 @@ This repository is generated. Every hour `.github/workflows/sync.yml` copies
 it when it changed, so pull requests here would be overwritten. Please write to
 hello@fontsona.ai instead.
 
+## Guides
+
+- [Custom fonts in Gemini and Microsoft Copilot](https://fontsona.ai/guides/gemini-copilot-fonts/)
+- [Which fonts do ChatGPT, Claude and Gemini pick by default? We counted 108 generations](https://fontsona.ai/guides/ai-default-fonts/)
+- [Font MCP servers compared: Canva, Monotype, Morisawa, Google, RightFont and Fontsona](https://fontsona.ai/guides/font-mcp-servers-compared/)
+
+More type guides: [fontsona.ai/guides](https://fontsona.ai/guides/).
+
 [Privacy Policy](https://fontsona.ai/privacy/) · [Terms](https://fontsona.ai/terms/)
