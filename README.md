@@ -42,9 +42,19 @@ tools are not there twice.
 
 ## Any other MCP client
 
+[![Fontsona MCP connector](https://glama.ai/mcp/connectors/ai.fontsona/fontsona/badges/score.svg)](https://glama.ai/mcp/connectors/ai.fontsona/fontsona)
+
 The server alone works in any client that speaks MCP over HTTP with OAuth:
 `https://fontsona.ai/mcp`. Steps for Claude, ChatGPT, Codex and others are at
-[fontsona.ai/docs](https://fontsona.ai/docs/).
+[fontsona.ai/docs](https://fontsona.ai/docs/). You can also inspect the server's ten tools and
+health status on [Glama](https://glama.ai/mcp/connectors/ai.fontsona/fontsona) (`ai.fontsona/fontsona`
+in the official MCP Registry).
+
+## Free tools
+
+- [Preset gallery and Copy AI prompt](https://fontsona.ai/presets/) — curated multi-script type presets you can preview, download, or copy as a prompt into any AI tool
+- [Visual Font Match](https://fontsona.ai/tools/identify-font/) — identify fonts from screenshots against measured open-source outlines
+- [Font Pairing](https://fontsona.ai/tools/font-pairing/) and [Kerning Checker](https://fontsona.ai/tools/kerning-checker/) — free browser tools for pairing and spacing checks
 
 ## What is in here
 
