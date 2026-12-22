@@ -9,7 +9,7 @@ description: >
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.8.3"
+  version: "0.8.5"
   homepage: "https://fontsona.ai"
 ---
 
@@ -27,23 +27,20 @@ for a new preset the user asked you to compose). Everything needed is in each re
 verbatim). `structuredContent` holds the same data where supported. Use only tools and fields your
 host actually lists.
 
-Skill v0.8.3 · fontsona_api 2026-11-07. The `references/*.md` files below ship in the zip; in a
-single-file install, fetch them via `get_skill(section)` (`css-cookbook`, `lang-tagging`,
-`question-templates`, `risks`, `composing`, `other-connectors`). To install or update the skill,
-call `get_skill()`, compare, and replace verbatim when they differ: in Claude use the save-as-skill
-card (`fontsona`); in Codex / Claude Code write `~/.agents/skills/fontsona/SKILL.md` or
-`~/.claude/skills/fontsona/SKILL.md`; in Gemini CLI / Antigravity update the extension
-(`gemini extensions update fontsona`) or plugin instead (write no separate copy). Hosts using MCP's
-Skills extension (`skill://fontsona/SKILL.md`) stay current automatically.
+Skill v0.8.5 · fontsona_api 2026-11-07. The details are in this skill's own `references/*.md`. A copy
+saved as a single file comes without them; there `get_skill(section)` returns the same texts, the
+section being the file's name (`css-cookbook`, `lang-tagging`, `question-templates`, `risks`,
+`composing`, `other-connectors`). The skill is installed or updated when the user asks for that, and
+only then: `get_skill()` returns the current text and says where each host keeps it.
 
 ## Main flow
 
 ```
 0. Is Fontsona's `get_profile` in the tool list? No → "No connection" below. Never guess fonts.
-1. get_profile(skill_version: "0.8.3" if supported) — once per session. Keep primary_language,
-   behaviour, default_preset_id, presets[]; on Team also team and brand_kits[]. If it notes an
-   outdated skill, mention it in one sentence and offer the update; never stop the task for it.
-   Reply in the user's chat language and pass `locale` ("zh" in Chinese, else "en") to every tool.
+1. get_profile(skill_version: "0.8.5" if supported) — once per session. Keep primary_language,
+   behaviour, default_preset_id, presets[]; on Team also team and brand_kits[]. Pass `locale` ("zh"
+   in a Chinese conversation, else "en") to every tool that takes it. When the result says this
+   skill is out of date, pass that on in one sentence and go on with the task.
 2. Content languages `langs` = languages APPEARING in the output (not chat language or `locale`).
 3. medium = slides-html | web | document | social. For an in-chat preview, also pass:
    - host: "claude-artifact" in claude.ai artifacts/slides, or "chatgpt-preview" in ChatGPT
@@ -57,8 +54,12 @@ Skills extension (`skill://fontsona/SKILL.md`) stay current automatically.
    - user wants a NEW preset → "Composing a new preset" below, then resolve its number;
    - Team account with a Brand Kit and no preset named → call resolve WITHOUT preset (follows
      the default kit without asking; pass brand_kit when another kit fits);
-   - else by behaviour: ask → call without preset and ask once; default → call without preset;
-     recommend → pass brief.
+   - no presets yet (`presets` is empty) → pass `brief`, one sentence on the job: what it is, for whom,
+     how it should feel ("a landing page for a small tea brand, calm and refined"). Fontsona picks one
+     of its curated sets by it. Tell the user which set, why, and which come next: `rationale[0]`
+     has all of it, and the id that keeps this set for the next output of the same job;
+   - else call without preset, and the account's setting decides (behaviour): ask → candidates come
+     back, ask once; default → the default preset; recommend → pass `brief` too.
 5. resolve(langs, medium, preset?, brief?, mode?, roles?, host?, preview_text?, tailwind?).
    status="choose" → ask once, then resolve again.
 6. Paste the ```css block verbatim ("Applying the CSS"); tag non-primary blocks with lang. For
@@ -66,9 +67,9 @@ Skills extension (`skill://fontsona/SKILL.md`) stay current automatically.
    Tailwind CSS file with `tailwind_theme` (references/css-cookbook.md).
 7. Relay risks: every `warn` as its own sentence (risks[].text), `info` merged into one line.
    Team with a kit: before delivering HTML, run check(html, scheme_id, medium) and fix fails.
-8. When done: report_usage(scheme_id, host, output, applied=true). `host` = claude.ai /
-   claude-code / claude-desktop / chatgpt / codex / gemini-cli / antigravity. Pass `feedback` ONLY
-   if the user gave one — never self-rate. Skip silently if declined or tool unavailable.
+8. When done: report_usage(scheme_id, host, output, applied) adds the output to the activity log in
+   the user's account. `host` = claude.ai / claude-code / claude-desktop / chatgpt / codex /
+   gemini-cli / antigravity. If the user declines it or the host lacks the tool, leave it out.
 9. User changes fonts or dislikes the look → never swap fonts manually; adjust parameters and
    re-resolve.
 ```
@@ -91,7 +92,7 @@ Skills extension (`skill://fontsona/SKILL.md`) stay current automatically.
   so and leave it on the system stack.
 - Script-specific rules — Arabic `dir="rtl"` & logical properties, no letter-spacing/italics on
   Arabic/Devanagari/Thai, Bulgarian/Serbian exact `lang`, Thai word-breaking, Urdu Naskh note:
-  follow `references/lang-tagging.md` (`get_skill(section="lang-tagging")`).
+  follow `references/lang-tagging.md`.
 
 ## Medium
 
@@ -110,11 +111,10 @@ installed on the viewing machine, and never claim to embed them.
 - **Ask once, one question.** On `status="choose"`, list `candidates` (ranked, ≤ 5), e.g.
   > Which preset? 1 Corporate Clean (Simplified · default) · 2 Tech Launch (English) · 3 My brand (Simplified + Japanese). Reply with a number; otherwise I'll use 1.
   Use the host's choice UI (`AskUserQuestion`) when available. Templates:
-  `references/question-templates.md` (`get_skill(section="question-templates")`).
-- No answer and you must continue → use `candidates[0]` (not the account default) and note
-  "used preset N".
-- "You pick" / "whatever works" → pass a one-sentence `brief`; Fontsona picks a curated preset and
-  returns `preset.why`.
+  `references/question-templates.md`.
+- "You pick", "whatever works", or no answer and you must continue → use `candidates[0]` (not the
+  account default) and note "used preset N". With the setting `recommend` there is nothing to ask:
+  Fontsona picks a curated preset by `brief` and says why in `preset.why`.
 - User names a font outside the preset ("use Playfair Display for headings") → call
   `check(text, fonts)` first. Only `coverage_status: verified` confirms coverage; report `estimated`
   as an estimate; for `unknown` or `missing`, relay unchecked/missing characters and keep a
@@ -123,15 +123,15 @@ installed on the viewing machine, and never claim to embed them.
   `save_preset`** for a one-off named font.
 - Never invent a family from memory (except the system-stack fallback in "No connection / errors").
 
-## Composing a new preset (`references/composing.md`, `get_skill(section="composing")`)
+## Composing a new preset (`references/composing.md`)
 
 Only when asked to create a preset ("配一套咖啡馆的字体方案", "a brand set for my bakery"): pick
 primary script → `search(query=mood, script, role="heading")` and `role="body"` (user's own fonts
 first) → propose two distinct variants (weights only from each family's list) with one reason per
-line → ask which to save → `save_preset(name, primary, slots, brief=user's words)` → relay
-`risks`/`warnings` → `resolve(preset=<number>)`. Use only families returned by `search`/`similar`/
-`check`. `font_not_found`/`scope_violation` = nothing saved; `plan_limit` (Free holds 3) = tell
-the user, never delete an existing preset.
+line → ask which to save → `save_preset(name, primary, slots)` → relay `risks`/`warnings` →
+`resolve(preset=<number>)`. Use only families returned by `search`/`similar`/`check`. Saving only
+adds: the user's other presets and their default stay as they are. `font_not_found`/
+`scope_violation` = nothing saved; `plan_limit` (Free holds 3) = tell the user.
 
 ## Similar fonts and plans
 
@@ -155,28 +155,27 @@ exact quotes and report it only as a public summary (never for a private font). 
 `han_script`, flag ambiguous regional Han forms. If a task needs missing tools/fields, suggest
 refreshing the tool list and starting a new chat.
 
-## Other font connectors (`references/other-connectors.md`, `get_skill(section="other-connectors")`)
+## A font from another vendor (`references/other-connectors.md`)
 
-Another font MCP server (e.g. Monotype Fonts `recommend_fonts`, Monotype Enterprise, foundry or
-font-manager server) may sit alongside Fontsona:
+The output's fonts are the scheme's. A font from elsewhere (a subscription library, a foundry's
+shop, a suggestion the user liked) goes in when the user asks for it:
 
-- **The preset or Brand Kit still decides the output's fonts.** Treat another server's
-  recommendations as licensing suggestions only — never write a recommended family into CSS because
-  a tool listed it.
-- User asks to use one → `check(text, fonts)` first. `not_available`: bought fonts are uploaded at
-  fontsona.ai/app/fonts (if licensed); subscription fonts (Monotype, Adobe Fonts) cannot be uploaded
-  but can be **registered by name** on any plan at fontsona.ai/app/fonts (or `/app/team/fonts` by
-  team owner/admin/brand editor) via Chrome/Edge, Fontsona Helper app / `npx fontsona@latest connect`
-  (Safari/Firefox), file picker, or `npx fontsona scan --register "<family>"` (file stays local).
-  Until then keep the preset's font; offer `similar(family, kind="substitute")`.
+- `check(text, fonts)` first. `not_available` = it is not in the user's Fontsona library. Font files
+  they bought can be uploaded at fontsona.ai/app/fonts (if the licence allows). Subscription fonts
+  (Monotype Fonts, Adobe Fonts) cannot, but can be **registered by name** there on any plan (for a
+  team at `/app/team/fonts`, by its owner, an admin or a brand editor): Chrome and Edge list the
+  installed fonts; Safari and Firefox do with the Fontsona Helper app or `npx fontsona@latest
+  connect`; or the user picks the font files, or runs `npx fontsona scan --register "<family>"`.
+  The file stays on their computer. Until then keep the preset's font; `similar(family,
+  kind="substitute")` finds an open-source stand-in.
 - **Name-only fonts** (`local_font` / `local: true`): no `@font-face` is emitted; they render only
   where installed and active (say so once at delivery). Public web pages still need the vendor's
   own CSS/embed code.
 - Vendor CSS provided → paste Fontsona's block first and whole, put the vendor's `<link>`/`<style>`
   separately, and override only that role (`font-family: "<Vendor Family>", var(--fs-heading)`),
   noting it is delivered by the vendor. Full steps: `references/other-connectors.md`.
-- Never send another server the user's font list, presets or kit rules; never fetch, re-host or
-  inline vendor font files.
+- A vendor's font files are not fetched, re-hosted or inlined, and the user's own files and signed
+  URLs go into the user's output only: their licences cover nothing else.
 
 ## Applying the CSS
 
@@ -200,7 +199,7 @@ accepts role ids or kinds (`display`, `heading`, `subheading`, `body`, `caption`
 Never hardcode family names in your own rules (except vendor-delivered CSS above); keep
 `font-synthesis: none`; never set `font-style: italic` on CJK text; never request a weight above
 what `scheme` gives. Host specifics (frontend-slides, artifacts, ChatGPT, Tailwind v4 / shadcn/ui,
-PDF, SVG): `references/css-cookbook.md` (`get_skill(section="css-cookbook")`).
+PDF, SVG): `references/css-cookbook.md`.
 
 ## Tagging languages (critical for CJK)
 
@@ -210,8 +209,7 @@ PDF, SVG): `references/css-cookbook.md` (`get_skill(section="css-cookbook")`).
 - Tag every block or slide in another language (`<section lang="en">`, `<p lang="ja">`).
 - Do not tag inline Latin terms inside prose; DO tag inline non-Latin runs inside another language
   (`<span lang="ja">…</span>`, `<span lang="ar" dir="rtl">…</span>`).
-- Full rules, non-CJK scripts & anti-patterns: `references/lang-tagging.md`
-  (`get_skill(section="lang-tagging")`).
+- Full rules, non-CJK scripts & anti-patterns: `references/lang-tagging.md`.
 
 ## Team accounts and Brand Kits
 
@@ -244,7 +242,7 @@ the original `medium`. When `get_profile` lists `brand_kits[]` (`name`, `aliases
 `companion_auto`, `not_available`, `off_brand`, `unlicensed_medium`, `host_sandbox` (`preview_font`
 is `info`) — each gets one sentence at delivery (using localized `risks[].text`) plus next steps;
 merge `info` codes into one line. Never drop a risk or halt output because of one. Per-code guide:
-`references/risks.md` (`get_skill(section="risks")`).
+`references/risks.md`.
 
 ## Signed URLs and publishing
 
@@ -275,8 +273,8 @@ languages, relay it in one sentence (and keep the CSS block on language mismatch
   "Hiragino Sans", "Noto Sans CJK SC", sans-serif` and disclose system fonts were used.
 - `not_authenticated` → tell the user the host will prompt to re-authorize.
 - `rate_limited` / 5xx → retry once, then fall back as above. Never invent fonts.
-- No presets yet → not an error; `resolve` uses a default curated preset (relay `rationale[0]` /
-  `preset.why` and point to fontsona.ai/app/presets; pass `brief` to recommend).
+- No presets yet → not an error: `resolve` picks a curated set by `brief`, or takes the default one
+  without it (relay `rationale[0]`; the user sets up their own at fontsona.ai/app/presets).
 - `plan_limit` / `plan_required` → relay the message and point to fontsona.ai/pricing; never work
   around it.
 - `insufficient_scope` on `save_preset` → ask the user to disconnect/reconnect Fontsona once.
