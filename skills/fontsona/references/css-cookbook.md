@@ -20,7 +20,10 @@ for the user's own fonts (signed URLs, 24 h), `:root` variables, minimal element
 4. Weights: only the ones in `scheme`. Do not write `font-weight: 900` on a family whose scheme weight is 700.
 5. No `font-style: italic` on CJK text; for Latin-only italics check `check()` first (its `italic` field says whether the family has one).
 6. Line height: CJK body text `line-height: var(--fs-leading-cjk)` (1.75, 1.8 in parallel mode);
-   Latin body `var(--fs-leading-latin)` (1.5); headings 1.2.
+   Latin body `var(--fs-leading-latin)` (1.5); `h1` 1.2 and `h2`, `h3` 1.3, each 0.1 more in Chinese,
+   Japanese and Korean. The stylesheet sets these by `lang`, so tag a heading in another language
+   than the page's, and leave `line-height` out of your own heading rules: one there would hold for
+   every language.
    A scheme with Chinese or Japanese also sets `text-autospace: normal` and
    `text-spacing-trim: trim-start` on the page (a narrow gap where CJK meets Latin letters or digits,
    and no blank half-em before an opening bracket at the start of a line): leave them in. Browsers
@@ -62,7 +65,7 @@ for the user's own fonts (signed URLs, 24 h), `:root` variables, minimal element
 - Put `css` into the deck's global stylesheet (first thing in it).
 - Point the theme tokens at the variables: heading font → `var(--fs-heading)`, body font → `var(--fs-body)`.
 - Each slide container gets `lang` when its language differs from `<html lang>`.
-- Titles `line-height: 1.2`; body `var(--fs-leading-cjk)` for CJK decks.
+- Titles `line-height: 1.2`, 1.3 in Chinese, Japanese and Korean; body `var(--fs-leading-cjk)` for CJK decks.
 - `.slide { font-synthesis: none }` is already in the CSS.
 
 ### Claude.ai artifact (HTML, React, frontend-slides rendered in the claude.ai chat)

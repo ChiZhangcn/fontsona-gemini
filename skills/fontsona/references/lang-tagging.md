@@ -25,7 +25,8 @@ works when the markup says which language each block is in.
    stylesheet gives the run that language's font for the role it sits in (title, body, caption).
 4. **Slide decks**: when a slide is in a different language, tag the slide container
    (`<section class="slide" lang="en">`). Mixed slides: tag the block that differs.
-5. **Headings**: a heading in another language is a block → tag it (`<h2 lang="en">`).
+5. **Headings**: a heading in another language is a block → tag it (`<h2 lang="en">`). Its line height
+   follows the tag as well as its font.
 6. **Numbers and punctuation** take the language of the surrounding block; no tags.
 
 ## Examples

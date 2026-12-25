@@ -50,11 +50,10 @@ The server alone works in any client that speaks MCP over HTTP with OAuth:
 health status on [Glama](https://glama.ai/mcp/connectors/ai.fontsona/fontsona) (`ai.fontsona/fontsona`
 in the official MCP Registry).
 
-## Free tools
+## On the website
 
 - [Preset gallery and Copy AI prompt](https://fontsona.ai/presets/) — curated multi-script type presets you can preview, download, or copy as a prompt into any AI tool
-- [Visual Font Match](https://fontsona.ai/tools/identify-font/) — identify fonts from screenshots against measured open-source outlines
-- [Font Pairing](https://fontsona.ai/tools/font-pairing/) and [Kerning Checker](https://fontsona.ai/tools/kerning-checker/) — free browser tools for pairing and spacing checks
+- [Font Tools](https://fontsona.ai/tools/) — see what each one gives, and use them with a free account: [identify a font](https://fontsona.ai/tools/identify-font/) from a screenshot, [find the fonts a website uses](https://fontsona.ai/tools/website-font-finder/), [similar fonts](https://fontsona.ai/tools/similar-fonts/), the [Font Advisor](https://fontsona.ai/tools/font-advisor/), [font pairing](https://fontsona.ai/tools/font-pairing/), the [kerning checker](https://fontsona.ai/tools/kerning-checker/) and [Create a Font](https://fontsona.ai/tools/create-a-font/)
 
 ## What is in here
 
