@@ -17,7 +17,7 @@ gemini extensions install https://github.com/ChiZhangcn/fontsona-gemini
 ```
 
 Start Gemini CLI, run `/mcp auth fontsona` and approve on the page that opens. Then try:
-“Use Fontsona and my default preset to make a one-page bilingual title card.”
+“Make a one-page landing page for a tea brand, in Chinese and English. Use fonts from Fontsona.”
 
 Update with `gemini extensions update fontsona`, remove with `gemini extensions uninstall fontsona`.
 
@@ -29,16 +29,16 @@ With the Antigravity CLI:
 agy plugin install https://github.com/ChiZhangcn/fontsona-gemini
 ```
 
-The plugin then shows in the Antigravity app as well (Customizations → Installed). Without the
+The plugin then shows in the Antigravity app as well (Plugins → Installed). Without the
 CLI, unzip [fontsona-gemini.zip](https://fontsona.ai/skill/fontsona-gemini.zip) into
 `~/.gemini/config/plugins/`, so that `~/.gemini/config/plugins/fontsona/plugin.json` exists.
 
 When the Fontsona sign-in page opens, sign in and approve. If Antigravity asks for a code, paste
-the one the page shows into **Enter authorization code** (Customizations → Installed → MCP Servers)
+the one the page shows into **Enter authorization code** (Plugins → Installed → MCP Servers)
 and click **Submit**. If it still says Unauthorized after you approved, authenticate once more.
 
-If you added the Fontsona server to `mcp_config.json` by hand before, delete that entry so the
-tools are not there twice.
+If you added the Fontsona server by itself before (Plugins → Installed → MCP Servers), delete it so
+the tools are not there twice.
 
 ## Any other MCP client
 
@@ -53,7 +53,7 @@ in the official MCP Registry).
 ## On the website
 
 - [Preset gallery and Copy AI prompt](https://fontsona.ai/presets/) — curated multi-script type presets you can preview, download, or copy as a prompt into any AI tool
-- [Font Tools](https://fontsona.ai/tools/) — see what each one gives, and use them with a free account: [identify a font](https://fontsona.ai/tools/identify-font/) from a screenshot, [find the fonts a website uses](https://fontsona.ai/tools/website-font-finder/), [similar fonts](https://fontsona.ai/tools/similar-fonts/), the [Font Advisor](https://fontsona.ai/tools/font-advisor/), [font pairing](https://fontsona.ai/tools/font-pairing/), the [kerning checker](https://fontsona.ai/tools/kerning-checker/) and [Create a Font](https://fontsona.ai/tools/create-a-font/)
+- [Font Tools](https://fontsona.ai/tools/) — see what each one gives, and use them with a free account: [identify a font](https://fontsona.ai/tools/identify-font/) from a screenshot, [find the fonts a website uses](https://fontsona.ai/tools/website-font-finder/), [similar fonts](https://fontsona.ai/tools/similar-fonts/), the [Font Advisor](https://fontsona.ai/tools/font-advisor/), [font pairing](https://fontsona.ai/tools/font-pairing/), the [kerning checker](https://fontsona.ai/tools/kerning-checker/) and the [Font Designer](https://fontsona.ai/tools/create-a-font/)
 
 ## What is in here
 
