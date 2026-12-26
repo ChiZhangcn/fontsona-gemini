@@ -1,10 +1,10 @@
 # powerpoint — a .pptx in the scheme's fonts, with the fonts inside
 
 A `.pptx` takes font names, not CSS, and it can hold the font files as well. PowerPoint then shows them
-on a computer that does not have them: seen in the app on a Mac, and in a browser with files from Google
-Slides whose fonts were packed, as the command below packs them (December 2026); not tried on Windows or on
-a phone. Keynote ignores fonts inside a file. So does Google Slides, but it has most Google Fonts families
-itself and finds them by name. For readers who use either, a PDF is safe.
+on a computer that does not have them: seen in the app on a Mac with files made by the command below, and
+in a browser with files from Google Slides, whose fonts are packed the same way (December 2026); not tried
+on Windows or on a phone. Keynote ignores fonts inside a file. So does Google Slides, but it has most Google
+Fonts families itself and finds them by name. For readers who use either, a PDF is safe.
 A `.docx` takes names only: its fonts must be installed where it is opened.
 
 There are two steps: name the fonts while building the deck, then put them in when its text is final.
@@ -20,8 +20,8 @@ and in the text as lines like `heading · Latin: Cormorant Garamond 600`.
   words: Thin 100, ExtraLight 200, Light 300, Medium 500, SemiBold 600, ExtraBold 800, Black 900.
 - **Script.** Text names a font per script: `<a:latin>` for Latin, Greek and Cyrillic, `<a:ea>` for
   Chinese, Japanese and Korean, `<a:cs>` for Arabic, Devanagari and Thai. PptxGenJS's `fontFace` writes
-  all three. python-pptx's `font.name`, PptxGenJS's `theme` and its charts leave some out, and Chinese
-  text then shows in another font; the command in step 2 puts that right.
+  all three. python-pptx's `font.name`, PptxGenJS's `theme` and its charts leave some out, and in some
+  programs the Chinese then shows in another font; the command in step 2 puts that right.
 - **Two scripts in one line** are two runs, each with its own font and weight, however short one is:
   `春茶` in a run set in Mulish shows in some other font.
 - **Size.** A line `Size match · Cormorant Garamond ×1.15` (`size_adjust`) is a factor for the size of
@@ -33,7 +33,7 @@ and in the text as lines like `heading · Latin: Cormorant Garamond 600`.
 ## 2. Put the fonts in
 
 ```bash
-npx -y fontsona@latest embed deck.pptx     # writes deck-embedded.pptx
+npx -y fontsona@0.6.1 embed deck.pptx     # writes deck-embedded.pptx
 ```
 
 It needs Node.js 20 or later with npm, and no account. The deck stays on the computer; only the Google
@@ -84,6 +84,8 @@ Where the command cannot run but the font files are at hand, a short script does
    OS/2 fsType is 2 forbids embedding: leave it out and say so.
 4. Cut Chinese, Japanese and Korean fonts to the deck's characters first (fontTools' subsetter), keep the
    others whole. Chinese, Japanese and Korean text needs the name in `<a:ea>`, right after `<a:latin>`.
+   PowerPoint on a Mac misses some rules of a font put in this way: 「——」 may break in the middle, and in
+   vertical text 「」 may stay horizontal and 。 turn into 、. The command in step 2 allows for that.
 
 Then read the file back: every name in the list is used in the slides, every relationship leads to a part,
 and each part's first uint32 is its own length. At delivery say the same as in step 2, and that PowerPoint

@@ -9,7 +9,7 @@ description: >
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.9.1"
+  version: "0.9.2"
   homepage: "https://fontsona.ai"
 ---
 
@@ -29,7 +29,7 @@ each result's text (`resolve` returns the whole stylesheet as a ```css block plu
 and URLs; copy it verbatim). `structuredContent` holds the same data where supported. Use only tools
 and fields your host actually lists.
 
-Skill v0.9.1 · fontsona_api 2026-11-07. The details are in this skill's own `references/*.md`. A copy
+Skill v0.9.2 · fontsona_api 2026-11-07. The details are in this skill's own `references/*.md`. A copy
 saved as a single file comes without them; there `get_skill(section)` returns the same texts, the
 section being the file's name (`css-cookbook`, `lang-tagging`, `question-templates`, `risks`,
 `composing`, `other-connectors`, `powerpoint`). The skill is installed or updated when the user asks for
@@ -39,7 +39,7 @@ that, and only then: `get_skill()` returns the current text and says where each 
 
 ```
 0. Is Fontsona's `get_profile` in the tool list? No → "No connection" below. Never guess fonts.
-1. get_profile(skill_version: "0.9.1" if supported) — once per session. Keep primary_language,
+1. get_profile(skill_version: "0.9.2" if supported) — once per session. Keep primary_language,
    behaviour, default_preset_id, presets[]; on Team also team and brand_kits[]. Pass `locale` ("zh"
    in a Chinese conversation, else "en") to every tool that takes it. When the result says this
    skill is out of date, pass that on in one sentence and go on with the task.
@@ -108,11 +108,11 @@ that, and only then: `get_skill()` returns the current text and says where each 
 | PowerPoint files (`.pptx`) | `slides-html`, for its `scheme`; then as below |
 
 **A `.pptx`** takes font names instead of CSS and can carry the font files. Name the families from
-`scheme` in the deck, then run `npx -y fontsona@latest embed deck.pptx` on the finished file: the Google
-Fonts families it names go in, and PowerPoint shows them where they are not installed. Keynote and
-Google Slides ignore fonts inside a file. How weights and scripts are named, the user's own fonts, and
-the way without the command: `references/powerpoint.md`. A `.docx` names its fonts only; say that they
-must be installed where it is opened.
+`scheme` in the deck. Where you can run commands, then run `npx -y fontsona@0.6.1 embed deck.pptx` on
+the finished file: the Google Fonts families it names go in, and PowerPoint shows them where they are not
+installed. Keynote and Google Slides ignore fonts inside a file. How weights and scripts are named, the
+user's own fonts, and the way without the command: `references/powerpoint.md`. A `.docx` names its fonts
+only; say that they must be installed where it is opened.
 
 ## Choosing a preset and asking
 
@@ -172,8 +172,8 @@ shop, a suggestion the user liked) goes in when the user asks for it:
   they bought can be uploaded at fontsona.ai/app/fonts (if the licence allows). Subscription fonts
   (Monotype Fonts, Adobe Fonts) cannot, but can be **registered by name** there on any plan (for a
   team at `/app/team/fonts`, by its owner, an admin or a brand editor): Chrome and Edge list the
-  installed fonts; Safari and Firefox do with the Fontsona Helper app or `npx fontsona@latest
-  connect`; or the user picks the font files, or runs `npx fontsona scan --register "<family>"`.
+  installed fonts; Safari and Firefox do with the Fontsona Helper app or `npx fontsona@0.6.1
+  connect`; or the user picks the font files, or runs `npx fontsona@0.6.1 scan --register "<family>"`.
   The file stays on their computer. Until then keep the preset's font; `similar(family,
   kind="substitute")` finds an open-source stand-in.
 - **Name-only fonts** (`local_font` / `local: true`): no `@font-face` is emitted; they render only
