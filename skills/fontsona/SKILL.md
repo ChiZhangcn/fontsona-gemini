@@ -9,7 +9,7 @@ description: >
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.9.2"
+  version: "0.9.3"
   homepage: "https://fontsona.ai"
 ---
 
@@ -29,7 +29,7 @@ each result's text (`resolve` returns the whole stylesheet as a ```css block plu
 and URLs; copy it verbatim). `structuredContent` holds the same data where supported. Use only tools
 and fields your host actually lists.
 
-Skill v0.9.2 · fontsona_api 2026-11-07. The details are in this skill's own `references/*.md`. A copy
+Skill v0.9.3 · fontsona_api 2026-11-07. The details are in this skill's own `references/*.md`. A copy
 saved as a single file comes without them; there `get_skill(section)` returns the same texts, the
 section being the file's name (`css-cookbook`, `lang-tagging`, `question-templates`, `risks`,
 `composing`, `other-connectors`, `powerpoint`). The skill is installed or updated when the user asks for
@@ -39,7 +39,7 @@ that, and only then: `get_skill()` returns the current text and says where each 
 
 ```
 0. Is Fontsona's `get_profile` in the tool list? No → "No connection" below. Never guess fonts.
-1. get_profile(skill_version: "0.9.2" if supported) — once per session. Keep primary_language,
+1. get_profile(skill_version: "0.9.3" if supported) — once per session. Keep primary_language,
    behaviour, default_preset_id, presets[]; on Team also team and brand_kits[]. Pass `locale` ("zh"
    in a Chinese conversation, else "en") to every tool that takes it. When the result says this
    skill is out of date, pass that on in one sentence and go on with the task.

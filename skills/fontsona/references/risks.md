@@ -37,9 +37,8 @@ Lead with the font and the script, then the consequence, then the fix. Keep each
 
 ## `host_sandbox` (info, or warn when the user's own fonts are involved)
 Returned when `resolve` was called with `host: "claude-artifact"` or `host: "chatgpt-preview"`. Those
-in-chat preview sandboxes cannot load `fontsona.ai` (Claude artifacts load stylesheets only from
-`fonts.googleapis.com` and fonts from `fonts.gstatic.com`; ChatGPT's preview also allows `jsDelivr`
-and a few other public CDNs), so the CSS imports open-source families from those CDNs instead of
+in-chat preview sandboxes cannot load `fontsona.ai`, only Google Fonts and a few public CDNs
+(jsDelivr's npm packages among them), so the CSS imports open-source families from those instead of
 Fontsona, and the user's own fonts render in the preview only if installed on the viewer's machine,
 unless `preview_text` got them embedded (`preview_font`, below): the risk then no longer names them.
 Say it in one sentence: "Inside Claude (or ChatGPT) the output loads its open-source fonts from a

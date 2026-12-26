@@ -56,8 +56,8 @@ Fontsona does not sell, fetch or license such fonts. This page says what it can 
      by Fontsona, which did not check its characters, weights or licence (`not_available` from
      `check` is expected for it, not an error); sizes and weights of other scripts were matched to
      the preset's own font, so next to this one the match is approximate; an in-chat preview may
-     not load a vendor's stylesheet (a Claude artifact loads fonts only from Google Fonts), so
-     there the font may show only once the file is opened outside the chat.
+     not load a vendor's stylesheet (Claude artifacts and ChatGPT's preview both block Adobe Fonts),
+     so there the font may show only once the file is opened outside the chat.
 4. **Team accounts: the Brand Kit still decides.** When a vendor's font is not in the kit, the
    Type Audit reports it `off_brand`. Do not rename or hide it; say the kit's owner or an admin can
    add it. Pass the vendor's CSS text to `check(html, css, scheme_id)` when auditing the kit-based result.

@@ -71,12 +71,15 @@ for the user's own fonts (signed URLs, 24 h), `:root` variables, minimal element
 ### Claude.ai artifact (HTML, React, frontend-slides rendered in the claude.ai chat)
 - Applies only to the in-chat preview. The same deck or page written to a file in Claude Code / Codex, or opened
   from disk, has no sandbox — do not pass `host` there.
-- **Call `resolve` with `host: "claude-artifact"`.** The artifact sandbox only loads stylesheets from
-  `fonts.googleapis.com` and fonts from `fonts.gstatic.com` or `data:` URIs — everything else is blocked
-  silently, including Fontsona's `/f/css` and the signed URLs of the user's own fonts. With that `host`,
-  `resolve` imports every open-source family from Google Fonts and keeps the user's fonts as `local()` +
-  signed URL (the URL is ignored in the preview and loads once the HTML is opened outside Claude), and
-  returns a `host_sandbox` risk you must relay. Do not add Google imports by hand; do not inline fonts as base64.
+- **Call `resolve` with `host: "claude-artifact"`.** The artifact sandbox loads stylesheets and fonts from
+  Google Fonts and from a few public CDNs (jsDelivr's npm packages, cdnjs, unpkg), and `data:` fonts;
+  everything else is blocked silently, including Fontsona's `/f/css` and the signed URLs of the user's own
+  fonts (measured 2026-12-25). With that `host`, `resolve` imports every open-source family Google serves
+  from Google Fonts; a family only Fontsona hosts comes from jsDelivr when Fontsource publishes it (about
+  40 families, Pretendard and LXGW WenKai among them) and otherwise shows as a Google stand-in; the user's
+  own fonts stay `local()` + signed URL (the URL is ignored in the preview and loads once the HTML is
+  opened outside Claude). It returns a `host_sandbox` risk you must relay. Do not add font imports by hand;
+  do not inline fonts as base64.
 - **Also pass `preview_text`**: role → the exact text the artifact shows in that role, titles and short
   lines only (`{"heading": "Spring Launch", "subheading": "Ten new colours"}`; a preset with roles of its
   own takes its role ids). Each of the user's fonts whose web licence they confirmed on Fontsona then comes
