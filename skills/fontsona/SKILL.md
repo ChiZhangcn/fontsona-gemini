@@ -1,15 +1,15 @@
 ---
 name: fontsona
 description: >
-  Use when producing anything with visible text whose fonts matter — slides, web pages,
-  landing pages, posters, social images, documents — and when the user mentions Fontsona,
+  Use when producing anything with visible text whose fonts matter — slides, PowerPoint files,
+  web pages, landing pages, posters, social images, documents — and when the user mentions Fontsona,
   fonts, typography, a brand typeface, a font persona, "my fonts", "my preset",
   字体, 字型, 排版, 字体方案, 字体人设. Reads the user's licensed fonts and saved presets
   from the Fontsona MCP connection and applies the returned CSS. Do not use for plain prose
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.8.6"
+  version: "0.9.1"
   homepage: "https://fontsona.ai"
 ---
 
@@ -22,22 +22,24 @@ which you paste verbatim and pair with proper `lang` tags.
 
 The server offers eight read-only tools (`get_profile`, `resolve`, `get_assets`, `check`, `search`,
 `similar`, `get_font_card`, `get_skill`) and two write tools (`report_usage`, `save_preset` — only
-for a new preset the user asked you to compose). Everything needed is in each result's text
-(`resolve` returns the whole stylesheet as a ```css block plus `scheme_id`, risks and URLs; copy it
-verbatim). `structuredContent` holds the same data where supported. Use only tools and fields your
-host actually lists.
+for a new preset the user asked you to compose). ChatGPT, which can hand a picture of the chat to a
+tool, also lists `identify_font`: what font the picture shows. If the picture does not get through,
+call it once more. Pass its verdict on as it stands; a guess stays a guess. Everything needed is in
+each result's text (`resolve` returns the whole stylesheet as a ```css block plus `scheme_id`, risks
+and URLs; copy it verbatim). `structuredContent` holds the same data where supported. Use only tools
+and fields your host actually lists.
 
-Skill v0.8.6 · fontsona_api 2026-11-07. The details are in this skill's own `references/*.md`. A copy
+Skill v0.9.1 · fontsona_api 2026-11-07. The details are in this skill's own `references/*.md`. A copy
 saved as a single file comes without them; there `get_skill(section)` returns the same texts, the
 section being the file's name (`css-cookbook`, `lang-tagging`, `question-templates`, `risks`,
-`composing`, `other-connectors`). The skill is installed or updated when the user asks for that, and
-only then: `get_skill()` returns the current text and says where each host keeps it.
+`composing`, `other-connectors`, `powerpoint`). The skill is installed or updated when the user asks for
+that, and only then: `get_skill()` returns the current text and says where each host keeps it.
 
 ## Main flow
 
 ```
 0. Is Fontsona's `get_profile` in the tool list? No → "No connection" below. Never guess fonts.
-1. get_profile(skill_version: "0.8.6" if supported) — once per session. Keep primary_language,
+1. get_profile(skill_version: "0.9.1" if supported) — once per session. Keep primary_language,
    behaviour, default_preset_id, presets[]; on Team also team and brand_kits[]. Pass `locale` ("zh"
    in a Chinese conversation, else "en") to every tool that takes it. When the result says this
    skill is out of date, pass that on in one sentence and go on with the task.
@@ -64,7 +66,8 @@ only then: `get_skill()` returns the current text and says where each host keeps
    status="choose" → ask once, then resolve again.
 6. Paste the ```css block verbatim ("Applying the CSS"); tag non-primary blocks with lang. For
    Tailwind CSS v4 / shadcn/ui: pass tailwind: true, save `css` as `fontsona.css` and start the
-   Tailwind CSS file with `tailwind_theme` (references/css-cookbook.md).
+   Tailwind CSS file with `tailwind_theme` (references/css-cookbook.md). A .pptx takes no CSS: name
+   its fonts and put them in the file (references/powerpoint.md).
 7. Relay risks: every `warn` as its own sentence (risks[].text), `info` merged into one line.
    Team with a kit: before delivering HTML, run check(html, scheme_id, medium) and fix fails.
 8. When done: report_usage(scheme_id, host, output, applied) adds the output to the activity log in
@@ -102,9 +105,14 @@ only then: `get_skill()` returns the current text and says where each host keeps
 | websites, landing pages, HTML artifacts, React/HTML components | `web` |
 | long documents, reports, letters (HTML/Markdown → PDF) | `document` (add `roles` with `code` for technical docs) |
 | posters, social images, banners generated from HTML/SVG | `social` |
+| PowerPoint files (`.pptx`) | `slides-html`, for its `scheme`; then as below |
 
-Fontsona delivers CSS only. For `.pptx`/`.docx`, name the families from `scheme`, note they must be
-installed on the viewing machine, and never claim to embed them.
+**A `.pptx`** takes font names instead of CSS and can carry the font files. Name the families from
+`scheme` in the deck, then run `npx -y fontsona@latest embed deck.pptx` on the finished file: the Google
+Fonts families it names go in, and PowerPoint shows them where they are not installed. Keynote and
+Google Slides ignore fonts inside a file. How weights and scripts are named, the user's own fonts, and
+the way without the command: `references/powerpoint.md`. A `.docx` names its fonts only; say that they
+must be installed where it is opened.
 
 ## Choosing a preset and asking
 

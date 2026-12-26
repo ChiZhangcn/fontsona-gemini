@@ -46,7 +46,7 @@ the tools are not there twice.
 
 The server alone works in any client that speaks MCP over HTTP with OAuth:
 `https://fontsona.ai/mcp`. Steps for Claude, ChatGPT, Codex and others are at
-[fontsona.ai/docs](https://fontsona.ai/docs/). You can also inspect the server's ten tools and
+[fontsona.ai/docs](https://fontsona.ai/docs/). You can also inspect the server's tools and
 health status on [Glama](https://glama.ai/mcp/connectors/ai.fontsona/fontsona) (`ai.fontsona/fontsona`
 in the official MCP Registry).
 

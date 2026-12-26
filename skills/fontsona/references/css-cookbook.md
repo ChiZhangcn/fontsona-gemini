@@ -168,7 +168,10 @@ for the user's own fonts (signed URLs, 24 h), `:root` variables, minimal element
 ### Document → PDF (`medium: "document"`)
 - `css` + the page rules you need (`@page { margin: 2cm }` is included).
 - A user font delivered `name_only` (embedding restricted) must be installed on the machine that renders the PDF; otherwise it falls back. Tell the user which one.
-- Built with python-docx / python-pptx instead of HTML: set runs of the first language at the role size and the other script's runs at role size × that slot's `size_adjust` (when present), in that slot's `weight`, and — when it has `baseline_shift` — with that run's baseline offset: python-pptx `run.font._rPr.set("baseline", str(round(shift * 100000)))` (−0.07 → "-7000"); python-docx `w:position` in half-points (`round(shift * size_pt * 2)`).
+- Built with python-docx instead of HTML: set runs of the first language at the role size and the other script's runs at role size × that slot's `size_adjust` (when present), in that slot's `weight`, and — when it has `baseline_shift` — with `w:position` in half-points (`round(shift * size_pt * 2)`).
+
+### PowerPoint file (`.pptx`)
+- No CSS: the fonts are named on the text and then put into the file. `references/powerpoint.md`.
 
 ### Poster / social image (HTML screenshot or SVG)
 - Wait for fonts before capturing: `await document.fonts.ready`.

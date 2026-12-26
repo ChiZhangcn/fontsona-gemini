@@ -28,8 +28,9 @@ Fontsona does not sell, fetch or license such fonts. This page says what it can 
      | has it in a subscription library | Those files cannot be uploaded to Fontsona or anywhere else. The user can **register the font by name** at fontsona.ai/app/fonts, on any plan, on a computer where it is installed and active (Chrome and Edge list the installed fonts; Safari and Firefox list them once Fontsona's helper runs: Fontsona Helper, the app that page offers for Mac and Windows, or `npx fontsona@latest connect` in a terminal; or the user chooses its font files; or `npx fontsona scan --register "<family>"` in a terminal there; only its name, weights and character coverage are sent, the file stays there), and add it to a preset. In a team, the owner, an admin or a brand editor can register it at fontsona.ai/app/team/fonts instead, for every member's presets and the Brand Kits. You cannot register it for them. It then shows on computers that have it; a web page other people open still gets it only through that vendor's own CSS or embed code (rule 3). |
 
    - No delivery from the vendor → on a web page keep the preset's font and say why: a family name
-     alone shows only on computers where that font is installed. In a `.pptx` or `.docx` the family
-     can be named, as for any font that must be installed on the viewing machine.
+     alone shows only on computers where that font is installed. In a `.docx` the family can be named
+     in the same way. A `.pptx` can also carry it, when the user has the `.ttf` and a licence that
+     allows embedding (`references/powerpoint.md`).
 3. **The user has the vendor's CSS or embed code for the font**, from the vendor's site or from a
    tool of the vendor's that they use.
    - Call `resolve` as usual and paste Fontsona's block first and whole.
@@ -63,9 +64,10 @@ Fontsona does not sell, fetch or license such fonts. This page says what it can 
 5. **Font files stay where they are.** A vendor's font files are not fetched to upload, re-host,
    convert or inline them. The user's own files and Fontsona's signed font URLs go into the user's
    output and nowhere else: the licences behind them cover nothing else.
-6. **Decks and documents need the scheme's families installed** on the computer that opens them, and
-   a font registered by name (`local_font`) must be active there to show. The user installs a
-   family, or turns it on in their font manager; name the families they need.
+6. **Documents need the scheme's families installed** on the computer that opens them, and so does a
+   `.pptx` without its fonts inside (`references/powerpoint.md`). A font registered by name
+   (`local_font`) must be active there to show. The user installs a family, or turns it on in their
+   font manager; name the families they need.
 
 ## Example
 
