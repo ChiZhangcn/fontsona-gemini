@@ -26,6 +26,16 @@ disambiguates ("English preset — Chinese will be filled automatically").
 No answer → use `candidates[0]` and say so in the delivery note:
 "Used preset 1 (Corporate Clean)." / 「用了第 1 套（商务简洁）。」
 
+## Keep the brand's fonts
+
+Once, with the finished output, when the user called the fonts of an output their brand's and they are
+in no preset yet:
+
+> Set in Playfair Display and Source Sans 3. Shall I save them as a preset, so you need not name them again?
+> 用的是 Playfair Display 和 Source Sans 3。要不要存成一套方案？以后不用再说一遍。
+
+Yes → `save_preset` with the families and weights of `scheme`. No, or no answer → nothing is saved.
+
 ## Simplified or Traditional
 
 Only when the content's glyphs do not settle it:
@@ -45,3 +55,4 @@ Not a question — a statement with the fallback:
 - Which weight, which line height, which fallback family — Fontsona decided those.
 - Whether to apply a risk's fix — report the risk and keep producing.
 - Anything already in `get_profile` (primary language, scope, behaviour).
+- Which preset, when `resolve` used the only one there is: say that it did.

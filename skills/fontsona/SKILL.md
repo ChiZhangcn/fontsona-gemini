@@ -9,7 +9,7 @@ description: >
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.9.3"
+  version: "0.9.4"
   homepage: "https://fontsona.ai"
 ---
 
@@ -22,14 +22,14 @@ which you paste verbatim and pair with proper `lang` tags.
 
 The server offers eight read-only tools (`get_profile`, `resolve`, `get_assets`, `check`, `search`,
 `similar`, `get_font_card`, `get_skill`) and two write tools (`report_usage`, `save_preset` — only
-for a new preset the user asked you to compose). ChatGPT, which can hand a picture of the chat to a
+for a new preset the user asked for or said yes to). ChatGPT, which can hand a picture of the chat to a
 tool, also lists `identify_font`: what font the picture shows. If the picture does not get through,
 call it once more. Pass its verdict on as it stands; a guess stays a guess. Everything needed is in
 each result's text (`resolve` returns the whole stylesheet as a ```css block plus `scheme_id`, risks
 and URLs; copy it verbatim). `structuredContent` holds the same data where supported. Use only tools
 and fields your host actually lists.
 
-Skill v0.9.3 · fontsona_api 2026-11-07. The details are in this skill's own `references/*.md`. A copy
+Skill v0.9.4 · fontsona_api 2026-11-07. The details are in this skill's own `references/*.md`. A copy
 saved as a single file comes without them; there `get_skill(section)` returns the same texts, the
 section being the file's name (`css-cookbook`, `lang-tagging`, `question-templates`, `risks`,
 `composing`, `other-connectors`, `powerpoint`). The skill is installed or updated when the user asks for
@@ -39,7 +39,7 @@ that, and only then: `get_skill()` returns the current text and says where each 
 
 ```
 0. Is Fontsona's `get_profile` in the tool list? No → "No connection" below. Never guess fonts.
-1. get_profile(skill_version: "0.9.3" if supported) — once per session. Keep primary_language,
+1. get_profile(skill_version: "0.9.4" if supported) — once per session. Keep primary_language,
    behaviour, default_preset_id, presets[]; on Team also team and brand_kits[]. Pass `locale` ("zh"
    in a Chinese conversation, else "en") to every tool that takes it. When the result says this
    skill is out of date, pass that on in one sentence and go on with the task.
@@ -57,11 +57,14 @@ that, and only then: `get_skill()` returns the current text and says where each 
    - Team account with a Brand Kit and no preset named → call resolve WITHOUT preset (follows
      the default kit without asking; pass brand_kit when another kit fits);
    - no presets yet (`presets` is empty) → pass `brief`, one sentence on the job: what it is, for whom,
-     how it should feel ("a landing page for a small tea brand, calm and refined"). Fontsona picks one
-     of its curated sets by it. Tell the user which set, why, and which come next: `rationale[0]`
-     has all of it, and the id that keeps this set for the next output of the same job;
+     how it should feel ("a landing page for a small tea brand, calm and refined"). Fonts the user names
+     go in it by name, with what each is for if they said ("brand fonts: Barlow Condensed for headings,
+     Barlow for text"): the scheme is then in those fonts. Otherwise Fontsona picks one of its curated
+     sets by it. Tell the user what `rationale[0]` says: which fonts or which set, why, which sets come
+     next, and the id that keeps a set for the next output of the same job;
    - else call without preset, and the account's setting decides (behaviour): ask → candidates come
-     back, ask once; default → the default preset; recommend → pass `brief` too.
+     back, ask once (no question for an account with one preset that has the main language: it is used);
+     default → the default preset; recommend → pass `brief` too.
 5. resolve(langs, medium, preset?, brief?, mode?, roles?, host?, preview_text?, tailwind?).
    status="choose" → ask once, then resolve again.
 6. Paste the ```css block verbatim ("Applying the CSS"); tag non-primary blocks with lang. For
@@ -129,6 +132,10 @@ only; say that they must be installed where it is opened.
   fallback. If usable, apply it for that role and note it is outside their preset (can be saved at
   fontsona.ai). On `tofu` or `embed_restricted`, explain and keep the preset's font. **Never call
   `save_preset`** for a one-off named font.
+- "These are our brand fonts" is not one-off. Use them for the job, then ask once whether to keep them
+  as a preset, so that they need not be named again. On a yes, `save_preset` with the families and
+  weights of `scheme`; without one, save nothing. A brand font Fontsona does not have comes back as
+  `not_available`: say so, and that its file can be uploaded or its name registered (below).
 - Never invent a family from memory (except the system-stack fallback in "No connection / errors").
 
 ## Composing a new preset (`references/composing.md`)
@@ -137,7 +144,7 @@ Only when asked to create a preset ("配一套咖啡馆的字体方案", "a bran
 primary script → `search(query=mood, script, role="heading")` and `role="body"` (user's own fonts
 first) → propose two distinct variants (weights only from each family's list) with one reason per
 line → ask which to save → `save_preset(name, primary, slots)` → relay `risks`/`warnings` →
-`resolve(preset=<number>)`. Use only families returned by `search`/`similar`/`check`. Saving only
+`resolve(preset=<number>)`. Use only families a Fontsona tool returned. Saving only
 adds: the user's other presets and their default stay as they are. `font_not_found`/
 `scope_violation` = nothing saved; `plan_limit` (Free holds 3) = tell the user.
 
@@ -272,6 +279,7 @@ languages, relay it in one sentence (and keep the CSS block on language mismatch
 
 - **Bilingual slides (Claude.ai):** `get_profile` → `resolve(langs=["zh-Hans","en"], medium="slides-html", preset=2, host="claude-artifact", preview_text=…)` → paste `css`, tag Chinese slides `lang="zh-Hans"` and English `lang="en"` → relay `companion_auto` if Latin-only preset → `report_usage`.
 - **Japanese page (Claude Code / Codex, behaviour=ask):** `resolve(langs=["ja"], medium="web")` → `status="choose"` → ask once → user picks 3 → `resolve(preset=3)` → write `src/styles/fonts.css`, `<html lang="ja">`, leave inline English untagged → `report_usage(host="claude-code"|"codex")`.
+- **Brand fonts, no preset yet:** "A landing page; our brand fonts are Playfair Display and Source Sans 3" → `resolve(langs=["en"], medium="web", brief="landing page for …; brand fonts: Playfair Display and Source Sans 3")` → paste `css` → deliver, and ask once: "Keep these two as a preset?" → yes → `save_preset`.
 - **Named font:** "Headings in Playfair Display" → `check(text, fonts=[{family:"Playfair Display", weight:700}])` → relay `estimated` / `tofu` (keep preset font for uncovered CJK) and keep a fallback.
 
 ## No connection / errors
@@ -281,8 +289,9 @@ languages, relay it in one sentence (and keep the CSS block on language mismatch
   "Hiragino Sans", "Noto Sans CJK SC", sans-serif` and disclose system fonts were used.
 - `not_authenticated` → tell the user the host will prompt to re-authorize.
 - `rate_limited` / 5xx → retry once, then fall back as above. Never invent fonts.
-- No presets yet → not an error: `resolve` picks a curated set by `brief`, or takes the default one
-  without it (relay `rationale[0]`; the user sets up their own at fontsona.ai/app/presets).
+- No presets yet → not an error: `resolve` uses the fonts named in `brief`, else picks a curated set by
+  it, or takes the default one without it (relay `rationale[0]`; the user sets up their own at
+  fontsona.ai/app/presets).
 - `plan_limit` / `plan_required` → relay the message and point to fontsona.ai/pricing; never work
   around it.
 - `insufficient_scope` on `save_preset` → ask the user to disconnect/reconnect Fontsona once.

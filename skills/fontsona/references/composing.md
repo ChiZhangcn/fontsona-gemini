@@ -39,8 +39,8 @@ the user's account; it needs the `presets:write` scope (re-authorize if it is mi
 
 ## Hard rules
 
-- Only family names that `search` / `similar` / `check` returned in this conversation. Never a
-  name from memory, however famous. Unknown names come back as `font_not_found` and nothing is saved.
+- Only family names that a Fontsona tool returned in this conversation. Never a name from memory,
+  however famous. Unknown names come back as `font_not_found` and nothing is saved.
 - `scope_violation`: the team's font scope forbids that family (open-source under licensed only, or
   the user's or the team's own font under open-source only; only a team sets one). Say so: the team's
   owner or an admin changes it at fontsona.ai/app/team.
@@ -55,6 +55,8 @@ the user's account; it needs the `presets:write` scope (re-authorize if it is mi
   website's compose (fontsona.ai/app/presets) is for iterating.
 - A font the user named for *one* job ("use Playfair for these headings") is **not** a new preset:
   `check` it and use it for that output; say they can save it on fontsona.ai.
+- Fonts the user calls their brand's ("our brand fonts are …") need no variants: use them, ask once
+  whether to keep them as a preset, and on a yes save those.
 
 ## Example
 
