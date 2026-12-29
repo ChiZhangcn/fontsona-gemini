@@ -7,11 +7,20 @@ for the user's own fonts (signed URLs, 24 h), `:root` variables, minimal element
 
 ## Always
 
-1. Paste `css` **verbatim** into a `<style>` (or a `fonts.css` you `<link>`), **before** your own
-   styles — as one unbroken block, header comment (scheme_id), `unicode-range` and `:lang()` rules
-   included; do not fold its `:root` or element rules into your own sections or edit them, override
-   after it instead. `@import` must be the first statements of the stylesheet it sits in — a `<style>`
-   that starts with your reset and then `@import` silently drops the import.
+1. Paste `css` **verbatim** into a `<style>` (or a `.css` file), **before** your own styles — as one
+   unbroken block, header comment (scheme_id), `unicode-range` and `:lang()` rules included; do not fold
+   its `:root` or element rules into your own sections or edit them, override after it instead.
+   **In an HTML file, write its `@import` lines as links in `<head>`**, above that `<style>`, one each and
+   with the same address:
+   ```html
+   <link rel="stylesheet" href="https://fontsona.ai/f/css?family=Inter:wght@400;700&display=swap">
+   <style>/* the rest of css, then your own styles */</style>
+   ```
+   An `@import` must be the first statement of its sheet: a `<style>` that starts with your reset and
+   then `@import` silently drops it. Tools that pack a page into one file often take the fonts of a
+   `<link>` along and lose those of an `@import` (measured with one of them, 2026-12-25: all four fonts
+   with `<link>`, none with `@import`). In a `.css` file, a Tailwind project and the previews inside a
+   chat the lines stay `@import`, first.
 2. Use the variables, never family names:
    `--fs-heading` / `--fs-heading-weight`, `--fs-subheading[-weight]`, `--fs-body[-weight]`,
    `--fs-caption[-weight]`, `--fs-code` (when `roles` included `code`), `--fs-leading-cjk`,
@@ -61,8 +70,10 @@ for the user's own fonts (signed URLs, 24 h), `:root` variables, minimal element
 ## By host / output
 
 ### frontend-slides (HTML presentation)
-- Rendered inside the claude.ai chat as an artifact → `host: "claude-artifact"` (see below). Written to disk (Claude Code, Codex, the CLI) or hosted by the user → omit `host`; the file loads `/f/css` and the signed URLs normally.
-- Put `css` into the deck's global stylesheet (first thing in it).
+- Rendered inside the claude.ai chat as an artifact → `host: "claude-artifact"` (see below). Written to disk (Claude Code, Codex, the CLI) or hosted by the user → omit `host`.
+- A deck is shown days after it is made, and the links to the user's own fonts work for 24 hours: save those fonts in a folder beside the deck and put their paths in `css` (SKILL.md, "Files that are kept"). Measured on a six-page deck (2026-12-24): a day later all 916 characters set in the brand's font had fallen back.
+- frontend-slides keeps the fonts of the template that is chosen. The scheme's fonts take their place from the start: in all three style previews, and in the final deck.
+- Put `css` first in the deck's `<style>`, its `@import` lines as `<link>`s in `<head>`.
 - Point the theme tokens at the variables: heading font → `var(--fs-heading)`, body font → `var(--fs-body)`.
 - Each slide container gets `lang` when its language differs from `<html lang>`.
 - Titles `line-height: 1.2`, 1.3 in Chinese, Japanese and Korean; body `var(--fs-leading-cjk)` for CJK decks.
@@ -111,7 +122,7 @@ for the user's own fonts (signed URLs, 24 h), `:root` variables, minimal element
   if they decline, move on.
 
 ### Claude Code / Codex / website projects
-- No `host` here: files on disk load `/f/css` and the signed URLs normally.
+- No `host` here: files on disk load `/f/css`, and the signed URLs of the user's own fonts for 24 hours. What stays in the project has those fonts saved in it (only files with `self_host: true`; SKILL.md, "Files that are kept"): `public/fonts/` or beside the stylesheet, as the project does it.
 - Write `css` to `src/styles/fonts.css` (or the project's global stylesheet) and import it at the entry point, before the rest.
 - Vite accepts `@import url()` in CSS (and Astro, which builds with Vite). Next.js 16 builds with Turbopack, which silently drops an `@import` whose address holds a comma, and Fontsona's does when a family has italics (`ital,wght@0,400;…`): in a Next.js project write each comma of that `@import` address as `%2C` (the same address to the server; measured with Next.js 16.5.1, 2026-12-08). Do not wrap Fontsona's families in `next/font` (it would try to self-host them and break the slices).
 - A project with Tailwind CSS (shadcn/ui included): see the next section instead.
@@ -170,6 +181,7 @@ for the user's own fonts (signed URLs, 24 h), `:root` variables, minimal element
 
 ### Document → PDF (`medium: "document"`)
 - `css` + the page rules you need (`@page { margin: 2cm }` is included).
+- The PDF carries its fonts for good. The HTML it is made from loses the user's own fonts after 24 hours unless they are saved beside it (SKILL.md, "Files that are kept").
 - A user font delivered `name_only` (embedding restricted) must be installed on the machine that renders the PDF; otherwise it falls back. Tell the user which one.
 - Built with python-docx instead of HTML: set runs of the first language at the role size and the other script's runs at role size × that slot's `size_adjust` (when present), in that slot's `weight`, and — when it has `baseline_shift` — with `w:position` in half-points (`round(shift * size_pt * 2)`).
 
@@ -184,7 +196,8 @@ for the user's own fonts (signed URLs, 24 h), `:root` variables, minimal element
 
 - Writing `font-family: "Noto Sans SC"` in your own rules → ignores the Latin-first stack and the `:lang()` mapping.
 - Forgetting `lang` on a Japanese section inside a Chinese deck → kanji rendered with the Simplified font.
-- `@import` after other rules → ignored by browsers; the deck shows system fonts.
+- `@import` after other rules → ignored by browsers; the deck shows system fonts. A `<link>` in `<head>` cannot fail this way.
+- A deck or page saved with the signed links to the user's own fonts → right today, another font tomorrow.
 - `font-style: italic` on Chinese → synthesized slanting.
 - `font-weight: 900` with a user font that only has 400 → synthesized bold (`font-synthesis: none` turns it into *no* bold instead; either way, wrong).
 - Base64-inlining a user font → huge HTML and a licence problem.

@@ -16,6 +16,7 @@ never stop producing because of one; never "fix" a risk by picking a different f
 | `off_brand` | warn | A font or weight falls outside the team's Brand Kit. Strict enforcement can still leave exceptions when a script or an approved file is unavailable. | Say what was corrected. For any unresolved choice, ask for manual review before delivery. A kit owner or admin can allow exceptions. |
 | `unlicensed_medium` | warn | Team account, web page: the team's licence record for this font does not list web use. | "The team's licence record for {family} leaves web use out — fine for a draft; before this is published, have the team confirm the licence or use the kit's fallback." |
 | `not_available` | warn | For documents: a name-only font; or a font named in `check` or in `brief` that Fontsona could not find at all. | Documents: install locally or choose another. `check` and `brief`: the name is neither the user's nor in the open-source library — ask for the exact name, pass on how to add the font (it is in the text) or fall back to the scheme's font. |
+| `link_expires` | warn | The stylesheet loads the user's own fonts from signed links that work for 24 hours. A deck, document or page opened later shows another font, and nothing on it says so. | Where you can save files: do it, then say it is done ("{family}'s files are in `fonts/` beside the deck; keep them together") in place of the warning. How: SKILL.md, "Files that are kept". Where you cannot: pass the sentence on, with the time the links end (`expires_at`). Not for a `.pptx`, which takes no stylesheet. |
 | `license_scope` | info | User font not yet marked as web-licensed. | One clause: "web licence not confirmed for {family} (tick it on the Fonts page)". |
 | `weight_nearest` | info | Requested weight unavailable; nearest used. | Mention the weight actually used. |
 | `scope_substituted` | info | Team account: a font was swapped to respect the team's font scope (licensed ↔ open-source). | "{from} → {to} because your team's font scope is {scope}." |
@@ -33,6 +34,7 @@ Lead with the font and the script, then the consequence, then the fix. Keep each
 
 > ⚠ HYKaiTi is embedding-restricted — on the web it falls back to Noto Serif SC; install it locally to see it.
 > ⚠ Launch deck has no Simplified Chinese slot — Chinese uses Noto Sans SC, filled automatically; add Simplified to the preset to make it permanent.
+> ⚠ Acme Sans loads from links that end tomorrow at 15:20 — open the deck before then, or save it as a PDF, which keeps the font.
 > Also: web licence not confirmed for HYQiHei; Inter has no 450, 500 used.
 
 ## `host_sandbox` (info, or warn when the user's own fonts are involved)
@@ -42,8 +44,9 @@ in-chat preview sandboxes cannot load `fontsona.ai`, only Google Fonts and a few
 Fontsona, and the user's own fonts render in the preview only if installed on the viewer's machine,
 unless `preview_text` got them embedded (`preview_font`, below): the risk then no longer names them.
 Say it in one sentence: "Inside Claude (or ChatGPT) the output loads its open-source fonts from a
-public CDN; your {family} shows once you download the HTML and open it outside the chat app (or have
-it installed locally)." Do not work around it with base64 fonts or hand-written CDN imports.
+public CDN; your {family} shows once you download the HTML and open it outside the chat app within 24
+hours (or have it installed locally)." After that its link has ended: `get_assets(scheme_id)` signs it
+again. Do not work around it with base64 fonts or hand-written CDN imports.
 
 ## `preview_font` (info)
 Only with `host` and `preview_text`. Either the user's font is embedded in the stylesheet, cut to the

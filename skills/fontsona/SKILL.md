@@ -9,7 +9,7 @@ description: >
   answers, for code with no rendered text, or for user/marketing personas unrelated to type.
 metadata:
   fontsona_api: "2026-11-07"
-  version: "0.9.4"
+  version: "0.9.5"
   homepage: "https://fontsona.ai"
 ---
 
@@ -29,7 +29,7 @@ each result's text (`resolve` returns the whole stylesheet as a ```css block plu
 and URLs; copy it verbatim). `structuredContent` holds the same data where supported. Use only tools
 and fields your host actually lists.
 
-Skill v0.9.4 · fontsona_api 2026-11-07. The details are in this skill's own `references/*.md`. A copy
+Skill v0.9.5 · fontsona_api 2026-11-07. The details are in this skill's own `references/*.md`. A copy
 saved as a single file comes without them; there `get_skill(section)` returns the same texts, the
 section being the file's name (`css-cookbook`, `lang-tagging`, `question-templates`, `risks`,
 `composing`, `other-connectors`, `powerpoint`). The skill is installed or updated when the user asks for
@@ -39,7 +39,7 @@ that, and only then: `get_skill()` returns the current text and says where each 
 
 ```
 0. Is Fontsona's `get_profile` in the tool list? No → "No connection" below. Never guess fonts.
-1. get_profile(skill_version: "0.9.4" if supported) — once per session. Keep primary_language,
+1. get_profile(skill_version: "0.9.5" if supported) — once per session. Keep primary_language,
    behaviour, default_preset_id, presets[]; on Team also team and brand_kits[]. Pass `locale` ("zh"
    in a Chinese conversation, else "en") to every tool that takes it. When the result says this
    skill is out of date, pass that on in one sentence and go on with the task.
@@ -67,10 +67,11 @@ that, and only then: `get_skill()` returns the current text and says where each 
      default → the default preset; recommend → pass `brief` too.
 5. resolve(langs, medium, preset?, brief?, mode?, roles?, host?, preview_text?, tailwind?).
    status="choose" → ask once, then resolve again.
-6. Paste the ```css block verbatim ("Applying the CSS"); tag non-primary blocks with lang. For
-   Tailwind CSS v4 / shadcn/ui: pass tailwind: true, save `css` as `fontsona.css` and start the
-   Tailwind CSS file with `tailwind_theme` (references/css-cookbook.md). A .pptx takes no CSS: name
-   its fonts and put them in the file (references/powerpoint.md).
+6. Put the ```css block in, unchanged ("Applying the CSS"); tag non-primary blocks with lang. In a file
+   the user keeps (deck, document, page), save the user's own fonts beside it: their links work for
+   24 hours ("Files that are kept"). For Tailwind CSS v4 / shadcn/ui: pass tailwind: true, save `css` as
+   `fontsona.css` and start the Tailwind CSS file with `tailwind_theme` (references/css-cookbook.md).
+   A .pptx takes no CSS: name its fonts and put them in the file (references/powerpoint.md).
 7. Relay risks: every `warn` as its own sentence (risks[].text), `info` merged into one line.
    Team with a kit: before delivering HTML, run check(html, scheme_id, medium) and fix fails.
 8. When done: report_usage(scheme_id, host, output, applied) adds the output to the activity log in
@@ -194,10 +195,13 @@ shop, a suggestion the user liked) goes in when the user asks for it:
 
 ## Applying the CSS
 
-Paste `resolve`'s ```css block verbatim into a `<style>` (or linked `fonts.css`) **before** your
-own styles, `@import` lines first. Keep it intact — header comment (`scheme_id`), `unicode-range`,
-`:lang()` and `:root` rules untouched; place your overrides after it. Never rebuild the stylesheet
-from family names. Use only the CSS variables:
+Paste `resolve`'s ```css block verbatim into a `<style>` (or a `.css` file) **before** your own styles.
+In an HTML file its `@import url("…")` lines go into `<head>` as `<link rel="stylesheet" href="…">`
+instead, one each, with the same address: an `@import` is lost as soon as anything stands before it, or
+when a tool packs the page into one file. Where only CSS can go (a `.css` file, Tailwind, a preview
+inside a chat) the block stays whole, `@import` lines first. Keep the rest intact — header comment
+(`scheme_id`), `unicode-range`, `:lang()` and `:root` rules untouched; place your overrides after it.
+Never rebuild the stylesheet from family names. Use only the CSS variables:
 
 ```css
 h1 { font-family: var(--fs-heading); font-weight: var(--fs-heading-weight); }
@@ -254,19 +258,36 @@ the original `medium`. When `get_profile` lists `brand_kits[]` (`name`, `aliases
 ## Risks
 
 `warn` codes — `tofu`, `faux_bold`, `embed_restricted`, `local_font`, `scope_violation`,
-`companion_auto`, `not_available`, `off_brand`, `unlicensed_medium`, `host_sandbox` (`preview_font`
-is `info`) — each gets one sentence at delivery (using localized `risks[].text`) plus next steps;
+`companion_auto`, `not_available`, `off_brand`, `unlicensed_medium`, `link_expires`, `host_sandbox`
+(`preview_font` is `info`) — each gets one sentence at delivery (using localized `risks[].text`) plus next steps;
 merge `info` codes into one line. Never drop a risk or halt output because of one. Per-code guide:
 `references/risks.md`.
 
-## Signed URLs and publishing
+## Files that are kept, and publishing
 
-Signed URLs for the user's own fonts expire in **24 hours** (open-source `@import`s are permanent).
-Warn when an output will be published or shared: after 24 hours, own fonts render only where
-locally installed (`local()`), otherwise falling back. For self-hosting (where licensed), call
-`get_assets(preset=N)` (or `fontsona assets --preset N --out ./fonts`) and rewrite only those
-`@font-face` `url(…)` paths. Never base64-inline font files yourself (only paste `data:` cuts
-returned by `resolve` for `preview_text`).
+Open-source fonts load from Fontsona for good, with a connection. The user's own fonts load from signed
+links that work for **24 hours** (risk `link_expires`); after that the deck, document or page shows
+another font, and nothing on it says so. So where you can write files and reach the web, save the user's
+own fonts with every file they keep, without asking:
+
+1. Download each entry of `assets` that has `src: "user"` and `delivery: "file"` from its `url` into a
+   folder beside the file: `curl -fsS --create-dirs -o fonts/acme-sans-700.woff2 "<url>"` (no
+   sign-in needed).
+2. In `css`, put that path in place of the link: `url("fonts/acme-sans-700.woff2")`. Change nothing else
+   in those rules, and leave them in the page's own `<style>`.
+3. Check that every path in the finished file exists. Tell the user in one line that the folder belongs
+   to the file.
+
+- **Web pages** (`medium: "web"`): only files whose entry says `self_host: true`; their web licence is
+  confirmed. The others keep the link, for a private preview: pass on what the risk says.
+- **To send the work on**, make a PDF or a picture: it carries the fonts. The folder is for the user's
+  own computer; many licences do not let the font files themselves be passed on.
+- **No way to save files** → say when the links end (`expires_at`). `get_assets(scheme_id)` signs them
+  again for 30 days (the id is in the first line of `css`); after that, `resolve` again.
+- For someone signed in on the command line, `npx fontsona@0.6.1 resolve … --out ./fonts` writes the
+  files and a `fonts.css` with their paths.
+- Never base64-inline font files yourself (only paste `data:` cuts returned by `resolve` for
+  `preview_text`).
 
 **Web projects.** When `resolve(medium="web")` ends with a `Web project:` line (a registered site
 at fontsona.ai/app/webfonts), pasting the CSS block remains default. Link `<link rel="stylesheet"
@@ -277,6 +298,7 @@ languages, relay it in one sentence (and keep the CSS block on language mismatch
 
 ## Worked examples
 
+- **Deck on disk with the user's own font (Claude Code / Codex):** `resolve(langs=["en"], medium="slides-html")` → download each `assets[].url` of theirs into `fonts/` → write `deck.html`: a `<link>` for each `@import`, then `css` with the paths in place of the links → "Set in Acme Sans; keep `fonts/` beside the deck, and send others a PDF."
 - **Bilingual slides (Claude.ai):** `get_profile` → `resolve(langs=["zh-Hans","en"], medium="slides-html", preset=2, host="claude-artifact", preview_text=…)` → paste `css`, tag Chinese slides `lang="zh-Hans"` and English `lang="en"` → relay `companion_auto` if Latin-only preset → `report_usage`.
 - **Japanese page (Claude Code / Codex, behaviour=ask):** `resolve(langs=["ja"], medium="web")` → `status="choose"` → ask once → user picks 3 → `resolve(preset=3)` → write `src/styles/fonts.css`, `<html lang="ja">`, leave inline English untagged → `report_usage(host="claude-code"|"codex")`.
 - **Brand fonts, no preset yet:** "A landing page; our brand fonts are Playfair Display and Source Sans 3" → `resolve(langs=["en"], medium="web", brief="landing page for …; brand fonts: Playfair Display and Source Sans 3")` → paste `css` → deliver, and ask once: "Keep these two as a preset?" → yes → `save_preset`.

@@ -12,8 +12,9 @@ There are two steps: name the fonts while building the deck, then put them in wh
 ## 1. Name the fonts
 
 Call `resolve(langs, medium: "slides-html")`, without `host` and `preview_text` (those are for HTML in a
-chat). Its CSS is not used. The font and weight of every role and script are in `scheme[role][script]`,
-and in the text as lines like `heading · Latin: Cormorant Garamond 600`.
+chat). Its CSS is not used, so the risk `link_expires`, which is about the links in it, does not apply.
+The font and weight of every role and script are in `scheme[role][script]`, and in the text as lines like
+`heading · Latin: Cormorant Garamond 600`.
 
 - **Weight.** PowerPoint knows Regular and Bold. 400 is the family's plain name, 700 the same name with
   bold on. Any other weight is a family of its own, with bold off: `Cormorant Garamond SemiBold`. The
