@@ -53,7 +53,7 @@ in the official MCP Registry).
 ## On the website
 
 - [Preset gallery and Copy AI prompt](https://fontsona.ai/presets/) — curated multi-script type presets you can preview, download, or copy as a prompt into any AI tool
-- [Font Tools](https://fontsona.ai/tools/) — see what each one gives, and use them with a free account: [identify a font](https://fontsona.ai/tools/identify-font/) from a screenshot, [find the fonts a website uses](https://fontsona.ai/tools/website-font-finder/), [similar fonts](https://fontsona.ai/tools/similar-fonts/), the [Font Advisor](https://fontsona.ai/tools/font-advisor/), [font pairing](https://fontsona.ai/tools/font-pairing/), the [kerning checker](https://fontsona.ai/tools/kerning-checker/) and the [Font Designer](https://fontsona.ai/tools/create-a-font/)
+- [Font Tools](https://fontsona.ai/tools/) — see what each one gives, and use them with a free account: [identify a font](https://fontsona.ai/tools/identify-font/) from a screenshot, [find the fonts a website uses](https://fontsona.ai/tools/website-font-finder/), [similar fonts](https://fontsona.ai/tools/similar-fonts/), the [Font Advisor](https://fontsona.ai/tools/font-advisor/), [font pairing](https://fontsona.ai/tools/font-pairing/), a [checkup of one font](https://fontsona.ai/tools/font-checkup/) and the [Font Designer](https://fontsona.ai/tools/create-a-font/)
 
 ## What is in here
 
