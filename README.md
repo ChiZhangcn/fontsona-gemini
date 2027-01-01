@@ -50,6 +50,44 @@ The server alone works in any client that speaks MCP over HTTP with OAuth:
 health status on [Glama](https://glama.ai/mcp/connectors/ai.fontsona/fontsona) (`ai.fontsona/fontsona`
 in the official MCP Registry).
 
+## Questions people ask
+
+### Can Gemini CLI or Antigravity use my own brand fonts?
+
+Yes, with this extension. Upload the fonts you hold a licence for at fontsona.ai, or register a font
+by name where its licence forbids uploading, and save them as a preset. “Use preset 2” then gives
+the agent the CSS and, where a font may be embedded, links to its files that work for 24 hours.
+Claude, Claude Code, ChatGPT and Codex read the same presets through the same server.
+
+### Does it work in the Gemini app, or in Google Docs and Slides?
+
+No, it is for Gemini CLI and Antigravity. In Docs, Slides and the app's canvas Gemini can use a font
+only if it is on Google Fonts. [Custom fonts in Gemini and Microsoft
+Copilot](https://fontsona.ai/guides/gemini-copilot-fonts/) says what you can do there.
+
+### Is there a tool that gives a coding agent font pairings?
+
+Say what the page is for. If you have no preset yet, Fontsona picks one of 123 ready-made sets: fonts
+and weights for headings, body text, captions and code that go together. A preset of your own can
+also carry a type scale, line heights and letter-spacing. You can [look through the
+sets](https://fontsona.ai/presets/) first, without an account.
+
+### Why does the agent keep choosing the same fonts?
+
+With no font named, a model picks one out of habit. In our count of November 2026 Inter was on 18 of
+the 36 pages Gemini made, 12 of ChatGPT's 34 and 7 of Claude's 33: [which fonts ChatGPT, Claude and
+Gemini pick by default](https://fontsona.ai/guides/ai-default-fonts/), with [the data on
+GitHub](https://github.com/ChiZhangcn/ai-default-fonts). Here are [19 fonts close to
+Inter](https://fontsona.ai/guides/font-instead-of-inter/) that neither the tools nor the popular
+design skills keep choosing.
+
+### How do I keep the same fonts in Gemini CLI, Claude Code and Codex without a server?
+
+Put the WOFF2 files in the project, load them in one stylesheet, and name that stylesheet in
+`GEMINI.md`, `CLAUDE.md` or `AGENTS.md`, whichever your tool reads. We tried five ways to place a
+font file, and one of them lost the font although the build succeeded: [brand fonts in coding
+agents](https://fontsona.ai/guides/brand-fonts-coding-agents/).
+
 ## On the website
 
 - [Preset gallery and Copy AI prompt](https://fontsona.ai/presets/) — curated multi-script type presets you can preview, download, or copy as a prompt into any AI tool
@@ -69,9 +107,10 @@ hello@fontsona.ai instead.
 
 ## Guides
 
-- [Custom fonts in Gemini and Microsoft Copilot](https://fontsona.ai/guides/gemini-copilot-fonts/)
-- [Which fonts do ChatGPT, Claude and Gemini pick by default? We counted 108 generations](https://fontsona.ai/guides/ai-default-fonts/)
 - [Font MCP servers compared: Canva, Monotype, Morisawa, Google, RightFont and Fontsona](https://fontsona.ai/guides/font-mcp-servers-compared/)
+- [Russian headings that fall back to another font](https://fontsona.ai/guides/russian-headings-fallback/): which of the fonts AI tools like have no Russian letters
+- [One character, five drawings](https://fontsona.ai/guides/han-unification/): why Japanese text on a page can show Chinese shapes
+- [When the type in something an AI made looks wrong](https://fontsona.ai/guides/ai-font-looks-wrong/): a font that never loaded, faux bold, missing characters
 
 More type guides: [fontsona.ai/guides](https://fontsona.ai/guides/).
 
